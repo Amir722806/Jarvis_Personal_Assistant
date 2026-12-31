@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<!-- The design of the video slides (1920 x 1080) and the thumbnail (1280 x 720). core/slides.py takes pictures of it. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Slide</title>
+<style>
+  /* Only for Urdu letters. English stays in the font from the settings. */
+  @font-face { font-family: "Nastaliq"; src: url("fonts/NotoNastaliqUrdu.ttf"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; font-weight: 400 700; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 100vw; height: 100vh; overflow: hidden; color: var(--text); font-family: "Nastaliq", var(--font), serif;
+         background: radial-gradient(circle at 85% 0%, var(--panel), transparent 60%), var(--back); }
+  .urdu { line-height: 2.1; }
+  #slide { position: absolute; inset: 0; padding: 64px 100px 0; }
+  #bar { position: absolute; left: 0; top: 0; height: 10px; background: var(--accent); }
+  #topic { font-size: 30px; color: var(--accent); }
+  h1 { max-height: 230px; margin: 12px 0 0; font-size: 82px; line-height: 1.15; overflow: hidden; }
+  h1.urdu { line-height: 1.9; margin-top: -6px; }
+  h1::after { content: ""; display: block; width: 150px; height: 7px; margin-top: 20px; background: var(--accent); }
+  h1.urdu::after { margin: 0 0 0 auto; }
+  #body { position: absolute; left: 100px; right: 100px; top: 350px; height: 520px; display: flex; gap: 60px; align-items: flex-start; }
+  #points { flex: 1; min-width: 0; padding: 0; list-style: none; font-size: 56px; line-height: 1.25; }
+  #points li { display: flex; gap: 28px; margin-bottom: .62em; } #points li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  #points li::before { content: ""; flex: none; width: .34em; height: .34em; margin-top: .45em; background: var(--second); border-radius: 50%; }
+  #points .later { opacity: 0; }
+  #code { flex: 1.15; min-width: 0; max-height: 100%; padding: 34px 38px; overflow: hidden; border-left: 8px solid var(--second); background: #00000073;
+          font: 40px/1.4 Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  #picture { flex: 1.15; min-width: 0; height: 100%; object-fit: contain; }
+  #caption { position: absolute; left: 0; right: 0; bottom: 0; height: 170px; display: flex; align-items: center; justify-content: center;
+             padding: 0 90px; background: #000000a6; font-size: 50px; text-align: center; overflow: hidden; }
+  [hidden] { display: none !important; }
+  #thumb { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 60px 70px; border-left: 34px solid var(--accent); }
+  #thumb b { max-height: 460px; font-size: 128px; line-height: 1.08; overflow: hidden; } #thumb b.urdu { line-height: 1.9; }
+  #thumb span { margin-top: 30px; font-size: 52px; color: var(--accent); }
+</style>
+<div id="slide">
+  <div id="bar"></div><div id="topic"></div><h1></h1>
+  <div id="body"><ul id="points"></ul><pre id="code"></pre><img id="picture" alt=""></div>
+  <div id="caption"><span></span></div>
+</div>
+<div id="thumb" hidden><b></b><span></span></div>
+<script>
+const find = name => document.querySelector(name);
+
+function setLook(colours, font) {
+  for (const [name, colour] of Object.entries(colours)) document.documentElement.style.setProperty("--" + name, colour);
+  document.documentElement.style.setProperty("--font", `"${font}"`);
+}
+
+// Write a text. It is never read as HTML. Urdu runs from right to left and needs taller lines.
+function write(element, text) {
+  const urdu = /[\u0600-\u06ff]/.test(text) && !/^[^\u0600-\u06ff]*[A-Za-z]{3}/.test(text);
+  element.textContent = text;
+  element.dir = urdu ? "rtl" : "ltr";
+  element.classList.toggle("urdu", /[\u0600-\u06ff]/.test(text));
+}
+
+// Make the letters smaller until the text fits into its box.
+function fit(element, size, box = element) {
+  element.style.fontSize = size + "px";
+  while (size > 18 && (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1)) {
+    size -= 2;
+    element.style.fontSize = size + "px";
+  }
+}
+
+// slide: heading, points, seen (how many points are visible), code, picture, caption, topic, progress; or thumb and topic.
+async function draw(slide) {
+  find("#slide").hidden = !!slide.thumb;
+  find("#thumb").hidden = !slide.thumb;
+  if (slide.thumb) {
+    write(find("#thumb b"), slide.thumb);
+    write(find("#thumb span"), slide.topic);
+    await document.fonts.ready;
+    fit(find("#thumb b"), 128);
+  } else {
+    find("#bar").style.width = slide.progress * 100 + "%";
+    write(find("#topic"), slide.topic);
+    write(find("h1"), slide.heading);
+    find("#points").replaceChildren(...slide.points.map((point, number) => {
+      const item = document.createElement("li"), words = document.createElement("span");
+      write(words, point);
+      item.dir = words.dir;
+      item.classList.toggle("later", number >= slide.seen);
+      item.append(words);
+      return item;
+    }));
+    find("#code").textContent = slide.code;
+    find("#code").hidden = !slide.code || !!slide.picture;
+    find("#picture").hidden = !slide.picture;
+    if (slide.picture) {
+      find("#picture").src = slide.picture;
+      await find("#picture").decode();
+    }
+    write(find("#caption span"), slide.caption);
+    find("#caption").hidden = !slide.caption;
+    await document.fonts.load('50px "Nastaliq"', "آپ");
+    await document.fonts.ready;
+    fit(find("h1"), 82);
+    fit(find("#points"), 56, find("#body"));
+    fit(find("#code"), 40);
+    fit(find("#caption"), 50);
+  }
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+}
+</script>
+</html>

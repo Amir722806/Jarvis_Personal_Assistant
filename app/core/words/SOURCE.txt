@@ -1,0 +1,3 @@
+urdu_words.tsv is made from the Urdu entries of Wiktionary (https://en.wiktionary.org),
+extracted by https://kaikki.org, with tools/build_words.py.
+Licence of the word list: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).

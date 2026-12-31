@@ -1,0 +1,14 @@
+httpx==0.29.0
+fastapi==0.165.1
+uvicorn==0.55.0
+pytest==9.2.0
+faster-whisper==1.2.1
+piper-tts==1.9.3
+openwakeword==0.6.0
+websockets==17.4
+numpy==2.4.6
+sherpa-onnx==2.0.4
+pillow==13.0.0
+pypdf==7.4.2
+edge-tts==7.4.3
+av==18.1.1

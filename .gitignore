@@ -1,0 +1,17 @@
+# Private: your memory, chat history, voiceprint and knowledge files.
+/data/
+# Your videos and the voice samples.
+/projects/
+/voice_samples/
+# Too big for GitHub. Section 2 of docs/JARVIS_Guide.pdf tells where to download them.
+/models/
+/engine/
+# Made again on every computer.
+/.venv/
+/logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Passwords and keys, if there ever are any.
+.env
+.env.*

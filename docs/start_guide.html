@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>JARVIS Start Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI"; color: #555; } }
+  body { font: 10.5pt/1.55 "Segoe UI", sans-serif; color: #1c2429; margin: 0; }
+  h1 { font-size: 25pt; margin: 0 0 4pt; }
+  h2 { font-size: 17pt; margin: 24pt 0 8pt; color: #0b5c78; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 16pt 0 4pt; break-after: avoid; }
+  p, ul, ol { margin: 0 0 8pt; } li { margin-bottom: 3pt; }
+  table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid #cdd6da; }
+  th { background: #eaf1f4; } tr { break-inside: avoid; }
+  td:first-child { width: 36%; }
+  code, pre { font-family: Consolas, monospace; overflow-wrap: anywhere; }
+  code { font-size: 9.5pt; }
+  pre { font-size: 9.5pt; line-height: 1.45; background: #f4f7f8; border: 1px solid #d8e0e3; padding: 8pt; margin: 4pt 0 10pt;
+        white-space: pre-wrap; break-inside: avoid; }
+  a { color: #0b5c78; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<h1>JARVIS Start Guide</h1>
+<p>31 December 2026 · JARVIS ko chalane, istemal karne aur theek karne ka tareeqa</p>
+<p>Code ki tafseel, yani har file aur function ka kaam, doosri PDF <code>docs\JARVIS_Guide.pdf</code> mein hai.</p>
+
+<ol>
+  <li><a href="#daily">Roz ka istemal</a></li>
+  <li><a href="#where">Files laptop mein kahan hain</a></li>
+  <li><a href="#commands">Basic commands</a></li>
+  <li><a href="#talk">JARVIS se kya keh sakte hain</a></li>
+  <li><a href="#video">Video banana, shuru se aakhir tak</a></li>
+  <li><a href="#problems">Masla ho to kya karein</a></li>
+  <li><a href="#backup">Backup aur naya laptop</a></li>
+</ol>
+
+<h2 id="daily">1. Roz ka istemal</h2>
+<h3>Start</h3>
+<ol>
+  <li>Faltu programs aur browser tabs band karein. AI engine ko taqreeban 3 GB khali RAM chahiye.</li>
+  <li>Desktop par <b>JARVIS</b> icon par double-click karein.</li>
+  <li>Taqreeban aadha minute rukein. Browser mein JARVIS ka page khud khul jata hai.</li>
+  <li>Message likhein, ya mic dabayein. "Hey JARVIS" se bulana ho to page par <b>Hey JARVIS</b> button on karein aur page khula rakhein.</li>
+</ol>
+<p>Start ke baad pehla jawab der se aa sakta hai. Page band ho jaye to icon dobara dabayein, ya browser mein <code>http://127.0.0.1:8000</code> kholein.</p>
+<h3>Band karna</h3>
+<p>Page par <b>Shut down</b> dabayein. Sirf browser tab band karne se JARVIS peeche chalta rehta hai aur RAM leta hai.</p>
+
+<h2 id="where">2. Files laptop mein kahan hain</h2>
+<p>Poora project is folder mein hai:</p>
+<pre>{{project}}</pre>
+<p>Kholne ke liye: File Explorer kholein, upar address bar par click karein, ye address paste karein aur Enter dabayein.</p>
+<table>
+  <tr><th>File ya folder</th><th>Kya hai</th></tr>
+  <tr><td><code>start_jarvis.bat</code></td><td>JARVIS ko start karti hai. Desktop ka icon isi ko chalata hai.</td></tr>
+  <tr><td><code>server.py</code></td><td>Browser wala JARVIS.</td></tr>
+  <tr><td><code>main.py</code></td><td>Terminal wala JARVIS, sirf likh kar baat.</td></tr>
+  <tr><td><code>projects\</code></td><td><b>Aap ki videos.</b> Har video ka alag folder: script, slides, thumbnail, captions aur <code>video.mp4</code>.</td></tr>
+  <tr><td><code>projects\&lt;video&gt;\upload\</code></td><td>YouTube par upload karne ka samaan. Approval mein Yes ke baad banta hai.</td></tr>
+  <tr><td><code>data\jarvis.db</code></td><td><b>JARVIS ki memory</b> aur video projects ka record. Isay delete na karein.</td></tr>
+  <tr><td><code>data\knowledge\</code></td><td>Yahan apni .txt, .md, .pdf ya .docx files rakhein. JARVIS unhein parh kar jawab deta hai.</td></tr>
+  <tr><td><code>data\backups\</code></td><td>Memory ki rozana copies, aakhri 8.</td></tr>
+  <tr><td><code>logs\</code></td><td><code>server.log</code> aur <code>engine.log</code>. Error ki wajah yahan dekhein.</td></tr>
+  <tr><td><code>app\</code></td><td>JARVIS ka code. Settings <code>app\config\settings.py</code> mein hain.</td></tr>
+  <tr><td><code>models\</code> (5 GB)</td><td>AI model, awaazein aur wake word. In ke baghair JARVIS nahi chalta.</td></tr>
+  <tr><td><code>engine\</code></td><td>AI model chalane wala program (<code>llama-server.exe</code>).</td></tr>
+  <tr><td><code>.venv\</code></td><td>Python ki libraries. Is mein kuch na badlein.</td></tr>
+  <tr><td><code>docs\</code></td><td>Dono PDF guides.</td></tr>
+  <tr><td><code>tests\</code>, <code>tools\</code></td><td>Automatic tests aur lughat banane wali script. Roz zaroorat nahi.</td></tr>
+</table>
+<p>Folder ka naam ya jagah na badlein. Badlein to desktop icon kaam nahi karega aur <code>.venv</code> dobara banana par sakta hai (<a href="#backup">section 7</a>).</p>
+
+<h2 id="commands">3. Basic commands</h2>
+<p>Roz ke liye icon kaafi hai. Commands tab chahiye jab kuch check ya theek karna ho.</p>
+<p><b>Pehle terminal kholein:</b> Start menu mein <b>PowerShell</b> likh kar kholein, phir project folder mein jayein. Quotes zaroori hain, kyunki address mein spaces hain:</p>
+<pre>cd "{{project}}"</pre>
+<p>VS Code mein project khula ho to <b>Terminal &gt; New Terminal</b> seedha isi folder mein khulta hai.</p>
+<h3>Chalana aur band karna</h3>
+<table>
+  <tr><th>Command</th><th>Kya hoga</th></tr>
+  <tr><td><code>.\start_jarvis.bat</code></td><td>Wohi kaam jo desktop icon karta hai.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python server.py --open</code></td><td>JARVIS terminal ke andar chalta hai aur messages wahin dikhte hain. Band karne ke liye Ctrl+C.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python main.py</code></td><td>Terminal mein likh kar baat. <code>/memory</code> yaad ki hui baatein, <code>/clear</code> nayi baat cheet, <code>/exit</code> band.</td></tr>
+  <tr><td><code>Invoke-RestMethod http://127.0.0.1:8000/api/shutdown -Method Post</code></td><td>JARVIS band. "Shut down" button jaisa.</td></tr>
+</table>
+<p>In mein se ek waqt mein ek hi tareeqa chalayein. Do JARVIS ek sath chalein to RAM kam par jati hai.</p>
+<h3>Check karna</h3>
+<table>
+  <tr><th>Command</th><th>Kya hoga</th></tr>
+  <tr><td><code>Get-Process llama-server</code></td><td>AI engine chal raha hai ya nahi. Error aaye to engine band hai.</td></tr>
+  <tr><td><code>Get-Content logs\server.log -Tail 20</code></td><td>JARVIS ke aakhri 20 messages.</td></tr>
+  <tr><td><code>Get-Content logs\engine.log -Tail 20</code></td><td>AI engine ke aakhri 20 messages.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python -m pytest</code></td><td>Tamam automatic tests. Aakhir mein "passed" aana chahiye.</td></tr>
+</table>
+<h3>Theek karna</h3>
+<table>
+  <tr><th>Command</th><th>Kya hoga</th></tr>
+  <tr><td><code>.\.venv\Scripts\python make_shortcut.py</code></td><td>Desktop icon dobara banata hai.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python -m pip install -r requirements.txt</code></td><td>Python libraries install karta hai. Internet chahiye.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python docs\build_pdf.py</code></td><td>Dono PDF guides dobara banata hai. Pehle khuli hui PDF band karein.</td></tr>
+</table>
+
+<h2 id="talk">4. JARVIS se kya keh sakte hain</h2>
+<p>Ye likh bhi sakte hain aur bol bhi sakte hain:</p>
+<table>
+  <tr><th>Aap kahein</th><th>JARVIS kya karega</th></tr>
+  <tr><td>notepad kholo</td><td>Pehle ijazat maangega. <b>Allow</b> dabayein ya "haan" kahein.</td></tr>
+  <tr><td>youtube kholo</td><td>Ijazat ke baad website kholega.</td></tr>
+  <tr><td>downloads kholo</td><td>Ijazat ke baad folder kholega.</td></tr>
+  <tr><td>volume kam karo</td><td>Ijazat ke baad awaaz kam karega.</td></tr>
+  <tr><td>yaad rakho ke main chai peeta hoon</td><td>Baat memory mein save karega. Password ya bank details na batayein.</td></tr>
+  <tr><td>interview shuru karo</td><td>Aap ke baare mein 6 sawal poochega. "agla" sawal chhorta hai, "bas" rokta hai.</td></tr>
+  <tr><td>C++ loops par 5 minute ki video banao</td><td>Ijazat ke baad video ka project aur research shuru karega.</td></tr>
+  <tr><td>bas</td><td>Bol kar ho rahi baat cheet khatam.</td></tr>
+</table>
+<p>"Hey JARVIS" sirf aap ki awaaz par chale, is ke liye <b>My voice</b> page par 5 jumle parh kar apni awaaz sikhayein.</p>
+
+<h2 id="video">5. Video banana, shuru se aakhir tak</h2>
+<ol>
+  <li><b>Research:</b> chhota topic likhein, jaise "Forex kya hai", aur lambai chunein. Poora paragraph na likhein, topic 150 letters par kat jata hai. Research mein kuch minute lagte hain.</li>
+  <li><b>Angle:</b> 3 angles mein se ek chunein. JARVIS script likhta hai.</li>
+  <li><b>Content:</b> script parhein aur ghalat baatein theek karein. AI ghalti kar sakta hai, is liye facts aur numbers khud check karein. Phir <b>Script theek hai</b> dabayein.</li>
+  <li><b>Video banao</b> dabayein. JARVIS awaaz, slides, captions, thumbnail aur MP4 banata hai. Video ki awaaz ke liye internet chahiye.</li>
+  <li><b>Approval:</b> poori video dekhein, checklist tick karein, phir <b>Yes</b>, <b>No</b> ya <b>Yeh badlo</b>.</li>
+  <li><b>Publishing:</b> likhe hue qadam follow karein aur video khud YouTube Studio mein upload karein. JARVIS khud upload nahi karta.</li>
+</ol>
+<p>Kaam ke dauran JARVIS band na karein. Script beech mein ruk jaye to <b>Wahin se aage likho</b> se aage chalti hai.</p>
+
+<h2 id="problems">6. Masla ho to kya karein</h2>
+<table>
+  <tr><th>Masla</th><th>Hal</th></tr>
+  <tr><td>"The AI engine is not answering"</td><td>JARVIS engine ko khud dobara chalata hai. Aadha minute ruk kar dobara koshish karein. Phir bhi aaye to <b>Shut down</b> dabayein, 10 second rukein aur icon se start karein. Sirf icon dabana kaafi nahi, kyunki wo chalte hue JARVIS ka sirf page kholta hai.</td></tr>
+  <tr><td>JARVIS start nahi hota</td><td>Baqi programs band kar ke dobara koshish karein. Phir <code>logs\server.log</code> aur <code>logs\engine.log</code> ki aakhri lines dekhein.</td></tr>
+  <tr><td>Page nahi khulta</td><td>JARVIS band hai. Icon se start karein.</td></tr>
+  <tr><td>Jawab bohat slow hain</td><td>RAM khali karein. Research ya script ban rahi ho to us ke khatam hone ka intezar karein, kyunki AI engine ek hi hai.</td></tr>
+  <tr><td>Mic kaam nahi karta</td><td>Browser mein address ke sath wale icon se Microphone ko Allow karein aur page refresh karein.</td></tr>
+  <tr><td>Desktop icon gum ho gaya</td><td><code>make_shortcut.py</code> wali command chalayein (<a href="#commands">section 3</a>).</td></tr>
+  <tr><td>"Missing file"</td><td><code>engine</code> ya <code>models</code> folder ki koi file gum hai. Kahan se milegi, ye <code>JARVIS_Guide.pdf</code> ke section 2 mein hai.</td></tr>
+</table>
+
+<h2 id="backup">7. Backup aur naya laptop</h2>
+<p><b>Backup:</b> JARVIS band karein, phir <code>data</code> aur <code>projects</code> folders ko USB ya doosri drive par copy karein. Aap ki memory aur videos inhi do mein hain. <code>data\backups</code> isi laptop par hai, is liye laptop kharab ho to wo kaafi nahi.</p>
+<p><b>Naye laptop par:</b></p>
+<ol>
+  <li>Python 3.11 install karein (<code>python.org</code>).</li>
+  <li>Poora project folder copy karein, <code>.venv</code> ke siwa. Wo folder doosre laptop par nahi chalta.</li>
+  <li>PowerShell mein naye project folder mein ja kar ye teen commands chalayein:
+<pre>py -3.11 -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python make_shortcut.py</pre></li>
+  <li>Desktop icon se JARVIS start karein.</li>
+</ol>
+
+</body>
+</html>

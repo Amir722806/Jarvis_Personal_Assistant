@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS</title>
+<style>
+  :root {
+    color-scheme: dark;  /* Dark scrollbars and menus too. */
+    --bg: #02060a; --glass: #06141dcc; --glass-2: #0a2230; --line: #12445a; --line-2: #1d6a86;
+    --text: #d6f6ff; --muted: #6f9bb0; --holo: #46e8ff; --holo-2: #9af4ff; --holo-dim: #0f5f78;
+    --hot: #ff5d73; --ok: #47ffb0; --mono: "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; display: flex; flex-direction: column; overflow: hidden; color: var(--text);
+    font: 15px/1.6 "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(900px 520px at 28% 40%, #08324a66 0%, transparent 70%),
+      radial-gradient(1200px 700px at 50% 120%, #04202f 0%, transparent 60%),
+      var(--bg);
+  }
+  /* Thin moving lines over everything, like a projected image. */
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .35;
+    background: repeating-linear-gradient(180deg, #46e8ff08 0 1px, transparent 1px 3px);
+    animation: scan 8s linear infinite;
+  }
+  @keyframes scan { to { background-position: 0 300px; } }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  :focus-visible { outline: 1px solid var(--holo); outline-offset: 2px; }
+  [dir="auto"] { unicode-bidi: plaintext; }
+
+  /* A panel with cut corners and glowing corner brackets. */
+  .hud {
+    position: relative; background: var(--glass); border: 1px solid var(--line);
+    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+    backdrop-filter: blur(6px);
+  }
+  .hud::before, .hud::after {
+    content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; border: 2px solid var(--holo);
+    filter: drop-shadow(0 0 4px var(--holo));
+  }
+  .hud::before { top: 3px; right: 3px; border-left: 0; border-bottom: 0; }
+  .hud::after { bottom: 3px; left: 3px; border-right: 0; border-top: 0; }
+
+  /* ---------- Three columns: menu, hologram and conversation, today's work ---------- */
+  .app { flex: 1; min-height: 0; display: grid; grid-template-columns: 220px 1fr 290px; gap: 12px; padding: 12px; }
+  .side, .right { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .side { padding: 18px 14px; }
+  .brand h1 { margin: 0 0 2px; font: 600 17px/1.2 var(--mono); letter-spacing: 6px; color: var(--holo-2);
+              text-shadow: 0 0 10px var(--holo), 0 0 22px #46e8ff66; }
+  .status { font: 12px var(--mono); color: var(--muted); letter-spacing: .5px; display: flex; gap: 7px; align-items: center; }
+  .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+  body[data-state="listening"] .status::before { background: var(--hot); box-shadow: 0 0 8px var(--hot); }
+  body[data-state="thinking"] .status::before, body[data-state="speaking"] .status::before {
+    background: var(--holo); box-shadow: 0 0 8px var(--holo); }
+  .menu { display: flex; flex-direction: column; gap: 2px; margin-top: 14px; flex: 1; overflow-y: auto; }
+  .menu button { display: flex; justify-content: space-between; text-align: left; padding: 8px 10px; border: 0;
+                 border-left: 2px solid transparent; background: none; color: #a9c9d6; font-size: 14.5px; }
+  .menu button:hover { color: #fff; background: #0a2230; }
+  .menu button[aria-current="page"] { color: var(--holo-2); border-left-color: var(--holo); background: #0a2230;
+                                      text-shadow: 0 0 8px #46e8ff88; }
+  .menu small { font: 10px var(--mono); color: #4d7d92; align-self: center; }
+  .menu .count { color: #02141c; background: #ffb347; padding: 0 6px; border-radius: 8px; font-size: 11px; }
+  .controls { display: flex; flex-direction: column; gap: 8px; }
+
+  .chip { display: flex; align-items: center; gap: 7px; padding: 6px 12px; font-size: 13px; border: 1px solid var(--line);
+          background: #061620; color: var(--text); border-radius: 3px; transition: border-color .2s, box-shadow .2s; }
+  .chip:hover:not(:disabled) { border-color: var(--line-2); box-shadow: 0 0 12px #46e8ff22 inset; }
+  .chip svg { width: 15px; height: 15px; }
+  .chip[aria-pressed="true"] { border-color: var(--holo); color: var(--holo-2); box-shadow: 0 0 12px #46e8ff44, 0 0 10px #46e8ff22 inset; }
+  .segmented { display: flex; border: 1px solid var(--line); border-radius: 3px; background: #061620; }
+  .segmented button { flex: 1; border: 0; background: none; padding: 6px 4px; font-size: 13px; color: var(--muted); }
+  .segmented button[aria-pressed="true"] { background: var(--holo-dim); color: #fff; text-shadow: 0 0 6px var(--holo); }
+
+  /* Cards on the right: today's work and what waits for your Yes. */
+  .card { padding: 14px 16px; }
+  .card h2 { margin: 0 0 8px; font: 600 14px "Segoe UI", sans-serif; color: var(--holo-2); }
+  .card p, .card li { margin: 0; font-size: 13.5px; color: #a9c9d6; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card .buttons { display: flex; gap: 8px; margin-top: 10px; }
+  .card .yes { background: var(--holo); border-color: var(--holo); color: #02141c; font-weight: 600; padding: 7px 22px; }
+  .card .no { background: #ffb347; border-color: #ffb347; color: #2a1600; font-weight: 600; padding: 7px 22px; }
+
+  .center { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .page { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 26px; }
+  .page h2 { margin: 0 0 6px; font: 600 20px "Segoe UI", sans-serif; color: #eafcff; }
+  .page > p { color: var(--muted); margin: 0 0 16px; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Home: the hologram above the conversation ---------- */
+  .home { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .stage { position: relative; flex: 0 0 46%; min-height: 220px; display: flex; flex-direction: column; align-items: center;
+           justify-content: center; overflow: hidden; border-bottom: 1px solid #0b2d3c; }
+  /* A floor of glowing lines under the hologram. */
+  .stage::before {
+    content: ""; position: absolute; left: -50%; right: -50%; bottom: -10%; height: 55%;
+    background:
+      linear-gradient(90deg, #46e8ff22 1px, transparent 1px) 0 0 / 48px 48px,
+      linear-gradient(0deg, #46e8ff22 1px, transparent 1px) 0 0 / 48px 48px;
+    transform: perspective(380px) rotateX(62deg); transform-origin: bottom;
+    mask-image: linear-gradient(0deg, #000 10%, transparent 85%); animation: floor 6s linear infinite;
+  }
+  @keyframes floor { to { background-position: 0 48px, 0 48px; } }
+  #holo { position: relative; width: 100%; height: 100%; cursor: pointer; }
+  .stage-text { position: absolute; bottom: 4%; left: 0; right: 0; text-align: center; pointer-events: none; }
+  .stage-text b { display: block; font: 600 13px var(--mono); letter-spacing: 4px; color: var(--holo-2);
+                  text-shadow: 0 0 8px var(--holo); text-transform: uppercase; }
+  .stage-text span { font-size: 12.5px; color: var(--muted); }
+  .readout { position: absolute; top: 16px; left: 18px; font: 11px/1.7 var(--mono); color: #4d8aa3; pointer-events: none; }
+  .readout em { font-style: normal; color: var(--holo-2); }
+  .toast { position: absolute; top: 16px; right: 18px; max-width: 60%; padding: 6px 12px; font: 12px var(--mono); color: var(--hot);
+           border: 1px solid #ff5d7355; background: #2a0b1199; opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  main { flex: 1; min-height: 0; overflow-y: auto; scroll-behavior: smooth; }
+  #chat { width: 100%; max-width: 780px; margin: 0 auto; padding: 22px 22px 10px; }
+  .welcome { padding: 3vh 0 10px; text-align: center; }
+  .welcome h2 { margin: 0 0 6px; font: 600 24px/1.3 "Segoe UI", sans-serif; color: #eafcff; text-shadow: 0 0 16px #46e8ff55; }
+  .welcome p { margin: 0 0 22px; color: var(--muted); }
+  .examples { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+
+  .row { display: flex; margin-bottom: 16px; animation: materialize .45s ease-out; }
+  @keyframes materialize { from { opacity: 0; filter: blur(4px) brightness(2); transform: translateY(6px); } }
+  .row.user { justify-content: flex-end; }
+  .content { min-width: 0; max-width: 82%; }
+  .who { font: 10.5px var(--mono); letter-spacing: 2px; color: #4d8aa3; margin-bottom: 3px; }
+  .user .who { text-align: right; }
+  .bubble { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .user .bubble { padding: 9px 15px; }
+  .jarvis .bubble { padding: 2px 0 2px 14px; border-left: 2px solid var(--holo); color: #e4fbff;
+                    text-shadow: 0 0 12px #46e8ff33; box-shadow: -8px 0 14px -10px var(--holo); }
+  .row.error .bubble { color: var(--hot); border-left-color: var(--hot); }
+  .tools { display: flex; gap: 8px; margin: 6px 0 0 14px; }
+  .speak-again { padding: 0; border: 0; background: none; font: 11.5px var(--mono); color: var(--muted); }
+  .speak-again:hover { color: var(--holo); }
+  .approval { display: flex; gap: 8px; margin: 10px 0 0 14px; }
+  .approval .allow { border-color: var(--holo); color: #02141c; background: var(--holo); font-weight: 600; }
+  .typing span { display: inline-block; width: 6px; height: 6px; margin: 0 2px; background: var(--holo);
+                 box-shadow: 0 0 6px var(--holo); animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .15; } 40% { opacity: 1; } }
+
+  footer { padding: 8px 22px 16px; }
+  #form { display: flex; align-items: center; gap: 8px; max-width: 780px; margin: 0 auto; padding: 6px; }
+  #input { flex: 1; min-width: 0; padding: 9px 6px; border: 0; outline: 0; background: none; }
+  #input::placeholder { color: var(--muted); }
+  .round { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border: 1px solid var(--line);
+           background: #071a25; border-radius: 3px; }
+  .round svg { width: 19px; height: 19px; }
+  #mic.listening { background: var(--hot); border-color: var(--hot); color: #fff; box-shadow: 0 0 16px var(--hot); }
+  #send { background: var(--holo); border-color: var(--holo); color: #02141c; box-shadow: 0 0 14px #46e8ff66; }
+  .hint { max-width: 780px; margin: 7px auto 0; text-align: center; font: 11.5px var(--mono); color: #4d7d92; }
+
+  /* ---------- Pages: memory and voice ---------- */
+  .page textarea, .page input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); background: #02080d; outline: 0; border-radius: 3px; }
+  .page textarea:focus, .page input:focus { border-color: var(--line-2); }
+  .section { padding: 14px 16px; margin-bottom: 14px; }
+  .section h3 { margin: 0 0 8px; font: 600 11.5px var(--mono); letter-spacing: 2px; color: #7fd8ee; text-transform: uppercase; }
+  .section .chip { margin-top: 8px; }
+  .note { font-size: 13px; color: var(--muted); }
+  .page select { padding: 8px; border: 1px solid var(--line); background: #02080d; color: inherit; border-radius: 3px; }
+  .page code { font: 12px var(--mono); color: var(--holo-2); }
+  .mem-top { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mem-top .section { margin-bottom: 14px; }
+  #categories { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .group { padding: 12px 14px; }
+  .group h3 { margin: 0 0 8px; font: 600 11.5px var(--mono); letter-spacing: 2px; color: #7fd8ee; text-transform: uppercase; }
+  .facts { margin: 0; padding: 0; list-style: none; max-height: 360px; overflow-y: auto; }
+  .facts li { display: flex; gap: 6px; align-items: flex-start; padding: 9px 11px; margin-bottom: 7px;
+              border: 1px solid #0f3546; background: #041019; font-size: 14px; }
+  .facts li span { flex: 1; overflow-wrap: anywhere; }
+  .facts li small { display: block; color: var(--muted); font-size: 11px; }
+  .facts .empty { border-style: dashed; color: var(--muted); justify-content: center; font-size: 13px; }
+  .edit-form { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+  .edit-form input { flex: 1 1 100%; } .edit-form .chip { margin: 0; }
+  #fact-search { margin-bottom: 12px; }
+  #files { list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; max-height: 130px; overflow-y: auto; }
+  #files li { padding: 3px 0; border-bottom: 1px solid #0f3546; overflow-wrap: anywhere; }
+  #files small { color: var(--muted); }
+  .forget { padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1.2; }
+  .forget:hover { color: var(--hot); }
+  #fact-form { display: flex; gap: 8px; } #fact-form .chip { margin: 0; }
+  #about-category { margin-top: 8px; }
+  #voice-steps { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; }
+  #voice-steps li.now { color: var(--holo-2); text-shadow: 0 0 8px #46e8ff88; }
+  #voice-steps li.done { color: var(--ok); }
+  #voice-state { font: 12px var(--mono); color: var(--holo-2); }
+  /* ---------- Pages: research and content ---------- */
+  #video-form, .wish, .tool-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  #video-form input { flex: 1 1 240px; width: auto; } #video-form .chip, .wish .chip { margin: 0; }
+  .wish { margin-top: 8px; } .wish input { flex: 1; min-width: 0; font-size: 13px; }
+  .video-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .video-list .chip { flex-direction: column; align-items: flex-start; gap: 0; max-width: 260px; text-align: left; }
+  .video-list small, .field small { color: var(--muted); font-size: 11.5px; }
+  .job { display: flex; align-items: center; gap: 12px; padding: 10px 16px; margin-bottom: 14px; font-size: 14px; color: var(--holo-2); }
+  .job progress { flex: 1; min-width: 60px; accent-color: var(--holo); }
+  .page > .video-message { padding: 8px 12px; border: 1px solid #ffb34766; background: #2a1a0088; color: #ffd69a; }
+  .angles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .angle { display: flex; flex-direction: column; padding: 12px; border: 1px solid #0f3546; background: #041019; }
+  .angle p { flex: 1; margin: 6px 0; font-size: 13.5px; color: #a9c9d6; } .angle .chip { align-self: flex-start; }
+  .angle.picked { border-color: var(--holo); }
+  .plain { margin: 0; padding-left: 18px; font-size: 14px; } .plain li { margin-bottom: 6px; overflow-wrap: anywhere; }
+  .page a { color: var(--holo); }
+  .script-title { margin: 4px 0 12px; color: var(--holo-2); font-size: 16px; }
+  .field { display: block; margin-bottom: 8px; } .field textarea { display: block; resize: vertical; min-height: 42px; }
+  .check { display: flex; gap: 9px; align-items: center; padding: 4px 0; font-size: 14px; } .page .check input { width: auto; accent-color: var(--holo); }
+  #script-save { position: sticky; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px 16px; background: #0a2230; }
+  #script-save span { flex: 1; }
+  .copy-text { max-height: 180px; margin: 0; overflow: auto; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; } a.chip { display: inline-flex; text-decoration: none; } .wish select { max-width: 150px; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .shots figure { margin: 0; } .shots img, .page video { display: block; width: 100%; border: 1px solid #0f3546; } .shots figcaption { color: var(--muted); font-size: 12px; }
+  #video-result video { max-height: 60vh; background: #000; }
+  .soon { max-width: 560px; }
+  .soon b { color: var(--holo-2); }
+
+  @media (max-width: 1100px) { .app { grid-template-columns: 200px 1fr; } .right { display: none; }
+                               .mem-top, #categories, .angles { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding: 6px; gap: 6px; }
+    .side { padding: 10px; } .menu { flex-direction: row; overflow-x: auto; margin-top: 8px; } .menu small { display: none; }
+    .controls { flex-direction: row; flex-wrap: wrap; } .chip span, .hint, .readout { display: none; }
+    .stage { flex-basis: 34%; } footer { padding: 6px 10px 10px; } #chat { padding: 14px 12px 8px; } .content { max-width: 90%; }
+  }
+  @media (prefers-reduced-motion: reduce) { body::after, .stage::before, .row { animation: none !important; } }
+</style>
+</head>
+<body data-state="idle">
+<div class="app">
+  <nav class="side hud" aria-label="JARVIS">
+    <div class="brand">
+      <h1>JARVIS</h1>
+      <div class="status" id="status">Online</div>
+    </div>
+    <div class="menu">
+      <button type="button" data-page="home" aria-current="page">Home</button>
+      <button type="button" data-page="research">Research</button>
+      <button type="button" data-page="content">Content</button>
+      <button type="button" data-page="pictures">Pictures</button>
+      <button type="button" data-page="videos">Videos</button>
+      <button type="button" data-page="approval">Approval <span class="count" id="approval-count" hidden>1</span></button>
+      <button type="button" data-page="publishing">Publishing</button>
+      <button type="button" data-page="analytics">Analytics <small>phase 7</small></button>
+      <button type="button" data-page="memory">Memory</button>
+      <button type="button" data-page="voice">My voice</button>
+    </div>
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="JARVIS voice">
+        <button type="button" data-voice="off">Mute</button>
+        <button type="button" data-voice="male">Male</button>
+        <button type="button" data-voice="female">Female</button>
+      </div>
+      <button class="chip" id="wake-button" type="button" aria-pressed="false" title="When on, say &quot;Hey JARVIS&quot; to start talking">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h0"/></svg>
+        <span>Hey JARVIS</span>
+      </button>
+      <button class="chip" id="clear" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>New chat</span>
+      </button>
+      <button class="chip" id="power" type="button" title="Close JARVIS and free the laptop's memory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+        <span>Shut down</span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="center hud">
+    <div class="home" id="page-home">
+      <section class="stage" aria-label="JARVIS">
+        <canvas id="holo" aria-label="Tap to start or stop a conversation" role="button" tabindex="0"></canvas>
+        <div class="readout" aria-hidden="true">
+          CORE <em id="readout-state">IDLE</em><br>
+          VOICE <em id="readout-voice">OFF</em><br>
+          WAKE <em id="readout-wake">OFF</em><br>
+          VOICE&nbsp;ID <em id="readout-id">NOT SET</em>
+        </div>
+        <div class="toast" id="toast" role="status"></div>
+        <div class="stage-text">
+          <b id="stage-title">Standing by</b>
+          <span id="stage-hint">Tap the hologram to talk, or say "Hey JARVIS"</span>
+        </div>
+      </section>
+      <main id="scroller"><div id="chat" aria-live="polite"></div></main>
+      <footer>
+        <form id="form" class="hud">
+          <button class="round" id="mic" type="button" aria-label="Speak">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>
+          </button>
+          <input id="input" aria-label="Message" placeholder="Likhein ya mic dabayein" maxlength="8000" dir="auto" autocomplete="off" autofocus>
+          <button class="round" id="send" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <p class="hint">Runs fully on this laptop · In a conversation, say "bas" or "stop" to end it</p>
+      </footer>
+    </div>
+
+    <section class="page" id="page-research" hidden>
+      <h2>Research</h2>
+      <p>Topic dein. JARVIS parhta hai, dekhta hai log kya dhoondte hain, aur 3 angles deta hai. Internet par sirf topic jata hai, aap ki memory nahi.</p>
+      <div class="job hud" hidden><span></span><progress></progress><button class="chip" type="button">Stop</button></div>
+      <p class="video-message" role="status" hidden></p>
+      <div class="section hud">
+        <h3>Nayi video</h3>
+        <form id="video-form">
+          <input id="video-topic" placeholder="Topic, jaise: C++ loops" minlength="2" maxlength="150" required dir="auto" autocomplete="off">
+          <select id="video-minutes" aria-label="Lambai">
+            <option value="1">1 minute (Short)</option><option value="3">3 minute</option>
+            <option value="5">5 minute</option><option value="8">8 minute</option>
+            <option value="15" selected>15 minute</option><option value="20">20 minute</option>
+            <option value="30">30 minute</option><option value="40">40 minute</option>
+          </select>
+          <select id="video-language" aria-label="Zubaan"><option>Urdu</option><option>English</option></select>
+          <button class="chip needs-quiet">Research shuru karein</button>
+        </form>
+      </div>
+      <div class="video-list"></div>
+      <div id="research-result"></div>
+    </section>
+
+    <section class="page" id="page-content" hidden>
+      <h2>Content</h2>
+      <p>Script scenes mein. Har line badal sakte hain. AI ghalti kar sakta hai, is liye facts aur code khud check karein.</p>
+      <div class="job hud" hidden><span></span><progress></progress><button class="chip" type="button">Stop</button></div>
+      <p class="video-message" role="status" hidden></p>
+      <div class="video-list"></div>
+      <div id="script-result"></div>
+      <div id="script-save" class="hud" hidden>
+        <span>Tabdeeliyan abhi save nahi hui.</span>
+        <button class="chip" id="script-save-button" type="button">Save</button>
+        <button class="chip" id="script-undo" type="button">Undo</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-pictures" hidden>
+      <h2>Pictures</h2>
+      <p>Har scene ki slide aur thumbnail. Slide ka text Content page par "Screen par" wale khane mein badlein.</p>
+      <div class="job hud" hidden><span></span><progress></progress><button class="chip" type="button">Stop</button></div>
+      <p class="video-message" role="status" hidden></p>
+      <div class="video-list"></div>
+      <div id="pictures-result"></div>
+    </section>
+
+    <section class="page" id="page-videos" hidden>
+      <h2>Videos</h2>
+      <p>Manzoor script se Hindi awaaz (Madhur), Roman captions, slides aur MP4. Urdu aur English subtitles alag files mein bante hain. Awaaz banane ke liye script ke alfaaz Microsoft ko jate hain.</p>
+      <div class="job hud" hidden><span></span><progress></progress><button class="chip" type="button">Stop</button></div>
+      <p class="video-message" role="status" hidden></p>
+      <div class="video-list"></div>
+      <div id="video-result"></div>
+    </section>
+
+    <section class="page" id="page-memory" hidden>
+      <h2>Memory</h2>
+      <p>Saved on this laptop in <code>data\jarvis.db</code>, and still there after a restart. With every question JARVIS uses only the notes that fit it. You can also say "yaad rakho ke ...". Passwords, bank details and ID numbers are never saved.</p>
+      <div class="mem-top">
+        <div class="section hud">
+          <h3>Intro interview</h3>
+          <p class="note" id="interview-state">6 sawal: aap, aap ke goals aur aap ka channel.</p>
+          <button class="chip" id="interview-start" type="button">Start interview</button>
+        </div>
+        <div class="section hud">
+          <h3>Knowledge files</h3>
+          <p class="note">Notes, course outlines, old scripts (.txt, .md, .pdf, .docx). Put them in the folder, then press "Read files". JARVIS finds the parts that fit your question.</p>
+          <ul id="files"></ul>
+          <button class="chip" id="knowledge-open" type="button">Open folder</button>
+          <button class="chip" id="knowledge-read" type="button">Read files</button>
+        </div>
+      </div>
+      <div class="section hud">
+        <h3>Tell JARVIS about you</h3>
+        <textarea id="about" rows="5" maxlength="20000" dir="auto"
+                  placeholder="Write or paste anything: who you are, your goals, your ideas, your channel, what you like..."></textarea>
+        <select id="about-category" aria-label="Category"></select>
+        <button class="chip" id="about-save" type="button">Save to memory</button>
+      </div>
+      <div class="section hud">
+        <h3>One thing</h3>
+        <form id="fact-form">
+          <input id="fact-input" placeholder="Add one note" maxlength="300" dir="auto" autocomplete="off">
+          <select id="fact-category" aria-label="Category"></select>
+          <button class="chip">Add</button>
+        </form>
+      </div>
+      <input id="fact-search" type="search" placeholder="Search memory" autocomplete="off" dir="auto">
+      <div id="categories"></div>
+    </section>
+
+    <section class="page" id="page-voice" hidden>
+      <h2>My voice</h2>
+      <p>Teach JARVIS your voice. Then it only listens to you: "Hey JARVIS" and spoken questions from other voices are ignored. Typing always works.</p>
+      <div class="section hud">
+        <div id="voice-state">Not set up yet.</div>
+        <ol id="voice-steps"></ol>
+        <button class="chip" id="voice-train" type="button">Start: read 5 sentences</button>
+        <button class="chip" id="voice-forget" type="button">Forget my voice</button>
+      </div>
+    </section>
+
+    <section class="page" id="page-approval" hidden>
+      <h2>Approval</h2>
+      <p>JARVIS jo kuch karna chahta hai, wo yahan aap ke Yes ya No ka intezar karta hai.</p>
+      <div class="section hud" id="approval-page-box"></div>
+      <h2>Video ka doosra check</h2>
+      <div class="job hud" hidden><span></span><progress></progress><button class="chip" type="button">Stop</button></div>
+      <p class="video-message" role="status" hidden></p>
+      <div class="video-list"></div>
+      <div id="check-result"></div>
+    </section>
+
+    <section class="page" id="page-publishing" hidden>
+      <h2>Publishing</h2>
+      <p>Aap ke Yes ke baad upload ka poora package. Upload aap khud YouTube Studio mein karte hain; JARVIS khud kuch publish nahi karta.</p>
+      <div class="job hud" hidden><span></span><progress></progress><button class="chip" type="button">Stop</button></div>
+      <p class="video-message" role="status" hidden></p>
+      <div class="video-list"></div>
+      <div id="publish-result"></div>
+    </section>
+
+    <section class="page" id="page-soon" hidden>
+      <h2 id="soon-title"></h2>
+      <div class="soon"><p id="soon-text"></p></div>
+    </section>
+  </div>
+
+  <aside class="right">
+    <div class="card hud">
+      <h2>Aaj ka kaam</h2>
+      <ul id="today"></ul>
+    </div>
+    <div class="card hud">
+      <h2>Approval ka intezar</h2>
+      <div id="approval-box"></div>
+    </div>
+  </aside>
+</div>
+
+<template id="welcome">
+  <div class="welcome">
+    <h2>Assalam o alaikum, main JARVIS hoon.</h2>
+    <p>Hologram ko dabayein aur baat karein, "Hey JARVIS" kahein, ya likh kar poochein.</p>
+    <div class="examples">
+      <button type="button" class="chip">Aaj ka din productive kaise banaun?</button>
+      <button type="button" class="chip">Explain machine learning simply</button>
+      <button type="button" class="chip">Notepad kholo</button>
+      <button type="button" class="chip">Interview shuru karo</button>
+    </div>
+  </div>
+</template>
+
+<script>
+const $ = id => document.getElementById(id);
+const STATUS = { idle: "Online", listening: "Listening...", thinking: "Thinking...", speaking: "Speaking..." };
+const VOICE_SENTENCES = [
+  "Hey JARVIS, ye meri awaaz hai.",
+  "Hey JARVIS, aaj ka din kaisa hai?",
+  "Ye meri awaaz hai, JARVIS isay pehchano.",
+  "Hey JARVIS, YouTube par music lagao.",
+  "Open notepad and tell me something interesting.",
+];
+const STOP_WORDS = /^(bas|bas karo|bas kar do|bas jarvis|stop|stop listening|goodbye|bye|allah hafiz|khuda hafiz|shukriya bas|thank you that's all|that's all|بس|بس کرو|اللہ حافظ|خدا حافظ)$/i;
+
+let recorder = null;       // The microphone recording while the mic button is red.
+let player = new Audio();  // Plays JARVIS's voice.
+let voice = localStorage.getItem("voice") || "off";
+let wakeOn = false;        // "Hey JARVIS" is listening.
+let conversation = false;  // Talking without touching anything: JARVIS listens again after every answer.
+let ears = null;           // The open microphone: stream, sound processor, and the wake word connection.
+let level = 0;             // How loud the microphone is right now, 0 to 1. The hologram follows it.
+let voiceSamples = 0;      // How many recordings of your voice JARVIS has. 0 = it listens to everyone.
+let waiting = null;        // The question JARVIS asked before a laptop action, while it waits for your Yes.
+let todayCount = 0;        // Questions you asked today.
+let interviewing = false;  // The intro interview is going on.
+let facts = [];            // Your notes, from the server.
+let categories = { life: "Meri life", channel: "Mera channel", work: "Kaam ka record", knowledge: "Knowledge" };
+// What each category is for, shown while it is empty (from the plan).
+const EMPTY = {
+  life: "Parhai, routine, goals, pasand.",
+  channel: "Topic, audience, style, subscribe ki line.",
+  work: "Kaunsi video bani, kab upload hui, kaisi chali.",
+  knowledge: "Short notes to look things up in. Whole files go in the knowledge folder above.",
+};
+
+// Pages that work already.
+const READY = ["home", "research", "content", "pictures", "videos", "memory", "voice", "approval", "publishing"];
+
+// Pages that come in later phases of the plan. They say honestly what they will do.
+const SOON = {
+  analytics: ["Analytics", "Phase 7", "A weekly one-page report: click-through rate, view duration, subscribers per video, and the next topic to make."],
+};
+
+// Runs in the browser's sound thread. Cuts the microphone into pieces of 80 ms (1280 samples)
+// of 16-bit sound, which is what the wake word model reads.
+const WAKE_WORKLET = `
+class Pieces extends AudioWorkletProcessor {
+  constructor() { super(); this.piece = new Int16Array(1280); this.length = 0; }
+  process([input]) {
+    for (const sample of input[0] || []) {
+      this.piece[this.length++] = Math.max(-1, Math.min(1, sample)) * 32767;
+      if (this.length === 1280) {
+        this.port.postMessage(this.piece.buffer, [this.piece.buffer]);
+        this.piece = new Int16Array(1280);
+        this.length = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("pieces", Pieces);`;
+
+// ---------- Screen state ----------
+
+// Show what JARVIS is doing: the hologram, the status and the texts follow this.
+function setState(state) {
+  document.body.dataset.state = state;
+  let text = STATUS[state];
+  let title = { idle: "Standing by", listening: "Listening", thinking: "Processing", speaking: "Speaking" }[state];
+  let hint = 'Tap the hologram to talk, or say "Hey JARVIS"';
+  if (state === "idle" && wakeOn) text = ears?.context.state === "running" ? 'Say "Hey JARVIS"' : "Click the page to start listening";
+  if (conversation) {
+    title = state === "idle" ? "In conversation" : title;
+    hint = 'Just talk. Say "bas" or tap the hologram to end.';
+  } else if (state === "speaking") {
+    hint = "Tap the hologram to stop";
+  }
+  $("status").textContent = text;
+  $("stage-title").textContent = title;
+  $("stage-hint").textContent = hint;
+  $("readout-state").textContent = state.toUpperCase();
+  $("readout-voice").textContent = voice.toUpperCase();
+  $("readout-wake").textContent = wakeOn ? "ON" : "OFF";
+  $("readout-id").textContent = voiceSamples ? "LOCKED TO YOU" : "NOT SET";
+}
+
+// Stop the buttons from being pressed while JARVIS is working.
+function setBusy(busy) {
+  $("send").disabled = $("clear").disabled = $("mic").disabled = busy;
+}
+
+function scrollDown() {
+  $("scroller").scrollTop = $("scroller").scrollHeight;
+}
+
+// A short message in the corner of the hologram, for things that are not part of the conversation.
+function toast(text) {
+  $("toast").textContent = text;
+  $("toast").classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $("toast").classList.remove("show"), 3500);
+}
+
+// Add one message to the screen and return its text element.
+function addMessage(text, type) {
+  document.querySelector(".welcome")?.remove();
+  const row = document.createElement("div");
+  row.className = "row " + type;
+  const content = document.createElement("div");
+  content.className = "content";
+  const who = document.createElement("div");
+  who.className = "who";
+  who.textContent = type === "user" ? "YOU" : type === "error" ? "SYSTEM" : "JARVIS";
+  const bubble = document.createElement("div");
+  bubble.className = "bubble" + (type === "user" ? " hud" : "");
+  bubble.dir = "auto";
+  bubble.textContent = text;
+  content.append(who, bubble);
+  row.append(content);
+  $("chat").append(row);
+  scrollDown();
+  return bubble;
+}
+
+// Put a small "Play" link under an answer, so it can be heard again.
+function addSpeakButton(bubble, text) {
+  const tools = document.createElement("div");
+  tools.className = "tools";
+  const button = document.createElement("button");
+  button.className = "speak-again";
+  button.type = "button";
+  button.textContent = "▶ PLAY";
+  button.onclick = () => speak(text, true);
+  tools.append(button);
+  bubble.after(tools);
+}
+
+// Show what waits for your Yes in the right card and on the Approval page: a question, and finished videos.
+function showWaiting() {
+  const ready = typeof videos === "undefined" ? [] : videos.filter(video => video.status === "video");
+  for (const id of ["approval-box", "approval-page-box"]) {
+    const box = $(id);
+    if (!waiting) {
+      box.innerHTML = ready.length && id === "approval-box" ? "" : '<p class="note">Kuch intezar mein nahi.</p>';
+      continue;
+    }
+    box.innerHTML = '<p dir="auto"></p><div class="buttons"><button type="button" class="chip yes">Yes</button><button type="button" class="chip no">No</button></div>';
+    box.querySelector("p").textContent = waiting;
+    box.querySelector(".yes").onclick = () => answerApproval("yes");
+    box.querySelector(".no").onclick = () => answerApproval("no");
+  }
+  // A video needs its checklist, so here is only the way to it.
+  $("approval-box").append(...ready.map(video => {
+    const line = make("p", `Video: ${video.topic}`);
+    line.append(makeButton("Dekh kar check karein", () => { openVideo(video.id); showPage("approval"); }));
+    return line;
+  }));
+  const count = ready.length + (waiting ? 1 : 0);
+  $("approval-count").textContent = count;
+  $("approval-count").hidden = !count;
+}
+
+// Today's work. The video steps (research, script, pictures, video) come from the video projects.
+function showToday() {
+  const items = [
+    `Aaj ke sawal: ${todayCount}`,
+    `Memory mein notes: ${facts.length}`,
+    voiceSamples ? "Awaaz: sirf aap ki" : "Awaaz: abhi sab ki suni jati hai",
+    ...todayVideo(),
+  ];
+  $("today").replaceChildren(...items.map(text => Object.assign(document.createElement("li"), { textContent: text })));
+}
+
+// The newest video project in the "Aaj ka kaam" card. studio.js keeps the projects.
+function todayVideo() {
+  if (typeof videos === "undefined" || !videos.length) return ["Video: Research page par topic dein"];
+  const video = videos.find(video => video.id === job?.id) || videos[0];
+  return [`Video: ${video.topic}`, `Research: ${video.research ? "mukammal" : "baqi hai"}`,
+          `Script: ${video.upload ? "mukammal" : video.scenes.length ? video.scenes.length + " scenes" : "baqi hai"}`,
+          `MP4: ${["video", "approved", "published"].includes(video.status) ? "tayyar" : "baqi hai"}`,
+          `Upload: ${{ video: "aap ke check ka intezar", approved: "package tayyar", published: "ho gaya" }[video.status] || "baqi hai"}`];
+}
+
+// JARVIS asked to do something on the laptop: show "Allow" and "Don't allow".
+// Pressing one sends "yes" or "no", just like typing or saying it.
+function addApproval(bubble) {
+  const box = document.createElement("div");
+  box.className = "approval";
+  box.innerHTML = '<button type="button" class="chip allow">Allow</button><button type="button" class="chip">Don\'t allow</button>';
+  const [allow, deny] = box.querySelectorAll("button");
+  allow.onclick = () => answerApproval("yes");
+  deny.onclick = () => answerApproval("no");
+  bubble.after(box);
+}
+
+function answerApproval(answer) {
+  document.querySelectorAll(".approval").forEach(box => box.remove());
+  showPage("home");
+  $("input").value = answer;
+  sendMessage();
+}
+
+// The start screen with example questions.
+function showWelcome() {
+  $("chat").replaceChildren($("welcome").content.cloneNode(true));
+  document.querySelectorAll(".examples button").forEach(example => example.onclick = () => {
+    $("input").value = example.textContent;
+    sendMessage();
+  });
+}
+
+// ---------- Talking ----------
+
+// Send the question and print the answer while it arrives. Each finished sentence is spoken at once,
+// so JARVIS starts talking long before the whole answer is written.
+async function sendMessage(event) {
+  event?.preventDefault();
+  const message = $("input").value.trim();
+  if (!message || $("send").disabled) return;
+  $("input").value = "";
+  document.querySelectorAll(".approval").forEach(box => box.remove());  // An old question ends here.
+  if (conversation && STOP_WORDS.test(message.replace(/[.!?،۔؟]/g, "").trim())) {
+    if (interviewing) {  // "bas" also ends the interview, so the next message is not taken as an answer.
+      interviewing = false;
+      fetch("/api/interview", { method: "DELETE" });
+    }
+    return endConversation(true);
+  }
+  setBusy(true);
+  setState("thinking");
+  stopSpeech();
+  showPage("home");
+  waiting = null;
+  todayCount++;
+  addMessage(message, "user");
+  const answer = addMessage("", "jarvis");
+  answer.innerHTML = '<span class="typing"><span></span><span></span><span></span></span>';
+  let text = "", spoken = 0, asks = false;
+  const listenAfter = () => conversation && listen();
+  startSpeech(listenAfter);
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+    if (!response.ok) throw new Error((await response.json()).detail);
+    asks = response.headers.get("X-Jarvis-Waiting") === "yes";
+    interviewing = response.headers.get("X-Jarvis-Interview") === "yes";
+    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      text += part.value;
+      answer.textContent = text;
+      spoken = speakFinishedSentences(text, spoken, false);
+      scrollDown();
+    }
+    speakFinishedSentences(text, spoken, true);
+    addSpeakButton(answer, text);
+    if (asks) {
+      addApproval(answer);
+      waiting = text.split("\n\n").pop();  // Only the question, not the answer before it.
+    }
+    scrollDown();  // The buttons under the answer must be visible too.
+  } catch (error) {
+    answer.textContent = error.message || "JARVIS is not running. Start server.py again.";
+    answer.closest(".row").classList.add("error");
+  }
+  endSpeech();
+  setBusy(false);
+  showWaiting();
+  showToday();
+  if (document.body.dataset.state === "thinking") setState("idle");
+  if (!conversation) $("input").focus();
+  loadFacts();  // The message may have asked JARVIS to remember something.
+  loadVideos();  // Or to start a video.
+}
+
+// ---------- JARVIS's voice: sentences are turned into sound in order and played one after another ----------
+
+const speech = { queue: [], playing: false, open: false, then: null, version: 0, gender: null };
+
+// Start a new spoken answer. "then" runs when everything has been said.
+function startSpeech(then = null, always = false) {
+  stopSpeech();
+  speech.gender = voice === "off" ? (always ? "female" : null) : voice;
+  speech.open = true;
+  speech.then = then;
+}
+
+// Speak the sentences that are complete, and return where the unspoken text starts.
+// The first piece may be short, so JARVIS starts quickly. Later pieces are longer, so it sounds smooth.
+function speakFinishedSentences(text, from, final) {
+  const ends = /[.!?۔؟\n]+["')\]]*\s+/g;
+  ends.lastIndex = from;
+  let start = from;
+  for (let match; (match = ends.exec(text));) {
+    const end = match.index + match[0].length;
+    if (end - start >= (start === 0 ? 12 : 60)) {
+      say(text.slice(start, end), text);
+      start = end;
+    }
+  }
+  if (final && text.slice(start).trim()) {
+    say(text.slice(start), text);
+    start = text.length;
+  }
+  return start;
+}
+
+function say(sentence, context) {
+  if (!speech.gender || !sentence.trim()) return;
+  speech.queue.push(fetch("/api/speak", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: sentence, voice: speech.gender, context }),
+  }).then(response => response.ok ? response.blob() : null).catch(() => null));
+  playNext();
+}
+
+// No more sentences will come. If nothing is playing, JARVIS is done.
+function endSpeech() {
+  speech.open = false;
+  if (!speech.playing && !speech.queue.length) finishSpeech();
+}
+
+async function playNext() {
+  if (speech.playing || !speech.queue.length) return;
+  speech.playing = true;
+  const version = speech.version;
+  const sound = await speech.queue.shift();
+  if (version !== speech.version) return;  // Stopped while the sound was being made.
+  if (sound) {
+    URL.revokeObjectURL(player.src);
+    player = new Audio(URL.createObjectURL(sound));
+    setState("speaking");
+    await new Promise(done => {
+      player.onended = player.onpause = player.onerror = done;
+      player.play().catch(done);
+    });
+  }
+  if (version !== speech.version) return;
+  speech.playing = false;
+  if (speech.queue.length) playNext();
+  else if (!speech.open) finishSpeech();
+}
+
+function finishSpeech() {
+  if (document.body.dataset.state === "speaking") setState("idle");
+  const then = speech.then;
+  speech.then = null;
+  then?.();
+}
+
+// Stop talking now, and forget the sentences that were still waiting.
+function stopSpeech() {
+  speech.version++;
+  speech.queue = [];
+  speech.playing = false;
+  speech.open = false;
+  speech.then = null;
+  player.pause();
+  if (document.body.dataset.state === "speaking") setState("idle");
+}
+
+function isSpeaking() {
+  return speech.playing || speech.queue.length > 0 || speech.open;
+}
+
+// Read a whole text aloud. "always" plays it even when the voice is muted (the Play link).
+function speak(text, always = false, then = null) {
+  startSpeech(then, always);
+  speakFinishedSentences(text, 0, true);
+  endSpeech();
+}
+
+// ---------- The microphone ----------
+
+// Open the microphone once. The wake word, the recordings and the hologram all use it.
+async function openEars() {
+  if (ears) return true;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia(
+      { audio: { echoCancellation: true, noiseSuppression: true } });
+    const context = new AudioContext({ sampleRate: 16000 });
+    const code = URL.createObjectURL(new Blob([WAKE_WORKLET], { type: "text/javascript" }));
+    await context.audioWorklet.addModule(code);
+    const node = new AudioWorkletNode(context, "pieces", { numberOfOutputs: 0 });
+    context.createMediaStreamSource(stream).connect(node);
+    ears = { stream, context, socket: null, noise: 300 };
+    node.port.onmessage = event => onSound(event.data);
+    // A page opened without a click may not use sound yet. The first click starts it.
+    context.onstatechange = () => setState(document.body.dataset.state);
+    document.addEventListener("pointerdown", () => context.resume(), { once: true });
+    return true;
+  } catch {
+    addMessage("The microphone is blocked. Allow it in the browser (the lock icon in the address bar) and try again.", "error");
+    return false;
+  }
+}
+
+// Close the microphone when nothing needs it, so the browser's mic light goes off.
+function closeEarsIfUnused() {
+  if (!ears || wakeOn || conversation || recorder || training) return;
+  ears.socket?.close();
+  ears.stream.getTracks().forEach(track => track.stop());
+  ears.context.close();
+  ears = null;
+}
+
+// Called every 80 ms with a piece of microphone sound.
+function onSound(piece) {
+  const sound = new Int16Array(piece);
+  let total = 0;
+  for (const sample of sound) total += sample * sample;
+  const loudness = Math.sqrt(total / sound.length);
+  level = Math.min(1, loudness / 4000);
+  if (recorder?.auto) return watchSilence(loudness);
+  if (recorder) return;
+  ears.noise = ears.noise * 0.95 + loudness * 0.05;  // How loud the room is when nobody talks.
+  // JARVIS's own voice must not wake it. When it knows your voice, its own voice cannot pass the
+  // voice check, so you may interrupt it with "Hey JARVIS" while it speaks.
+  const free = !$("mic").disabled && (!isSpeaking() || voiceSamples > 0);
+  if (wakeOn && free && ears.socket?.readyState === WebSocket.OPEN) ears.socket.send(piece);
+}
+
+// First press: start recording. Second press: stop, turn the speech into text and send it.
+// auto: the recording also stops by itself when you stop talking (conversations and "Hey JARVIS").
+async function toggleMic(auto = false) {
+  if (recorder) return recorder.state === "recording" && recorder.stop();
+  stopSpeech();
+  if (!await openEars()) return;
+  const pieces = [];
+  recorder = new MediaRecorder(ears.stream);
+  recorder.ondataavailable = event => pieces.push(event.data);
+  recorder.auto = auto && { frames: 0, silence: 0, speech: false };
+  recorder.onstop = () => {
+    const { cancelled } = recorder;
+    recorder = null;
+    $("mic").classList.remove("listening");
+    $("mic").setAttribute("aria-label", "Speak");
+    if (cancelled) {
+      if (conversation) endConversation(false);
+      else setState("idle");
+      return closeEarsIfUnused();
+    }
+    sendRecording(new Blob(pieces, { type: pieces[0]?.type }));
+  };
+  recorder.start();
+  setState("listening");
+  $("mic").classList.add("listening");
+  $("mic").setAttribute("aria-label", "Stop and send");
+}
+
+// Stop 1.2 seconds after you stop talking. In a conversation, end it if nothing is said for 8 seconds.
+function watchSilence(loudness) {
+  const watch = recorder.auto;
+  const seconds = frames => frames * 0.08;
+  watch.frames++;
+  if (loudness > Math.max(500, ears.noise * 3)) {
+    watch.speech = true;
+    watch.silence = 0;
+  } else {
+    watch.silence++;
+  }
+  if (!watch.speech && seconds(watch.frames) > (conversation ? 8 : 6)) recorder.cancelled = true;
+  if (recorder.cancelled || (watch.speech && seconds(watch.silence) > 1.2) || seconds(watch.frames) > 30) {
+    toggleMic();  // Stops the recording.
+  }
+}
+
+// Send the recording to Whisper, then send the text as a normal message.
+async function sendRecording(audio) {
+  setBusy(true);
+  setState("thinking");
+  $("input").placeholder = "Turning your voice into text...";
+  let heard = false;
+  try {
+    const response = await fetch("/api/listen", { method: "POST", body: audio });
+    const result = await response.json();
+    if (response.status === 403) {
+      toast("Ignored: that was not your voice.");
+    } else if (!response.ok) {
+      throw new Error(result.detail);
+    } else if (!result.text) {
+      if (!conversation) throw new Error("I did not hear anything. Try again.");
+    } else {
+      $("input").value = result.text;
+      heard = true;
+    }
+  } catch (error) {
+    addMessage(error.message, "error");
+  }
+  $("input").placeholder = "Message JARVIS, or press the mic and speak";
+  setBusy(false);
+  setState("idle");
+  if (heard) return sendMessage();
+  if (conversation) listen();  // Someone else spoke, or nothing: keep listening for you.
+  else closeEarsIfUnused();
+}
+
+// ---------- Conversations: talk back and forth without touching anything ----------
+
+function listen() {
+  if (conversation && !recorder) toggleMic(true);
+}
+
+async function startConversation() {
+  if (conversation) return;
+  if (!await openEars()) return;
+  conversation = true;
+  beep(660, 880);
+  setState("idle");
+  listen();
+}
+
+// spoken: you said "bas", so JARVIS answers shortly. Otherwise it ended because nobody talked.
+function endConversation(spoken) {
+  conversation = false;
+  if (recorder) {
+    recorder.cancelled = true;
+    if (recorder.state === "recording") recorder.stop();
+  }
+  beep(880, 520);
+  setState("idle");
+  if (spoken) speak(voice === "off" ? "" : "Theek hai.");
+  else toast("Conversation ended. Tap the hologram or say \"Hey JARVIS\" to talk again.");
+  closeEarsIfUnused();
+}
+
+// A short two-note sound: rising when JARVIS starts listening, falling when it stops.
+function beep(from, to) {
+  if (!ears) return;
+  const now = ears.context.currentTime;
+  const tone = ears.context.createOscillator();
+  const volume = ears.context.createGain();
+  tone.frequency.setValueAtTime(from, now);
+  tone.frequency.linearRampToValueAtTime(to, now + 0.15);
+  volume.gain.setValueAtTime(0.12, now);
+  volume.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  tone.connect(volume).connect(ears.context.destination);
+  tone.start(now);
+  tone.stop(now + 0.22);
+}
+
+// Tapping the hologram: stop talking, or start or end a conversation.
+function tapHologram() {
+  if (isSpeaking()) {
+    stopSpeech();
+    if (conversation) listen();
+  } else if (conversation) {
+    endConversation(false);
+  } else if (!$("mic").disabled) {
+    startConversation();
+  }
+}
+
+// ---------- "Hey JARVIS" ----------
+
+// Turn the wake word on or off. The choice is kept for the next visit.
+async function setWake(on) {
+  $("wake-button").disabled = true;  // So a second click cannot start it twice.
+  if (on && !await openEars()) on = false;
+  wakeOn = on;
+  localStorage.setItem("wake", on ? "on" : "off");
+  $("wake-button").setAttribute("aria-pressed", on);
+  if (on) connectWake();
+  else {
+    ears?.socket?.close();
+    closeEarsIfUnused();
+  }
+  $("wake-button").disabled = false;
+  setState(document.body.dataset.state);
+}
+
+// Connect to the server's wake word listener. If the server restarts, try again every 3 seconds.
+function connectWake() {
+  if (!ears || !wakeOn || ears.socket) return;
+  const socket = new WebSocket(`ws://${location.host}/api/wake`);
+  socket.onmessage = event => {
+    if (event.data === "wake") wakeUp();
+    if (event.data === "stranger") toast('Ignored "Hey JARVIS": that was not your voice.');
+  };
+  socket.onclose = () => {
+    if (ears?.socket !== socket) return;
+    ears.socket = null;
+    setTimeout(connectWake, 3000);
+  };
+  ears.socket = socket;
+}
+
+// "Hey JARVIS" was heard: stop talking if JARVIS was, and listen.
+function wakeUp() {
+  if (recorder || $("mic").disabled) return;
+  stopSpeech();
+  if (conversation) return listen();
+  startConversation();
+}
+
+// ---------- Teaching JARVIS your voice ----------
+
+let training = false;
+
+async function loadVoiceId() {
+  try {
+    voiceSamples = (await (await fetch("/api/voiceprint")).json()).samples;
+  } catch {}
+  $("voice-state").textContent = voiceSamples
+    ? `JARVIS knows your voice (${voiceSamples} recordings). Other voices are ignored.`
+    : "Not set up yet. JARVIS listens to everyone.";
+  $("voice-forget").disabled = !voiceSamples;
+  setState(document.body.dataset.state);
+  showToday();
+}
+
+// Record each sentence for 4 seconds and send it to the server, which learns your voice from them.
+async function trainVoice() {
+  if (training || recorder) return;
+  if (!await openEars()) return;
+  training = true;
+  $("voice-train").disabled = true;
+  const steps = VOICE_SENTENCES.map(sentence => {
+    const item = document.createElement("li");
+    item.textContent = sentence;
+    return item;
+  });
+  $("voice-steps").replaceChildren(...steps);
+  let saved = 0;
+  for (const [index, item] of steps.entries()) {
+    item.classList.add("now");
+    $("voice-state").textContent = `Read sentence ${index + 1} aloud when the light is on...`;
+    await new Promise(wait => setTimeout(wait, 700));
+    beep(660, 880);
+    const audio = await recordFor(4000);
+    item.classList.remove("now");
+    try {
+      const response = await fetch(`/api/voiceprint?first=${index === 0}`, { method: "POST", body: audio });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.detail);
+      saved = result.samples;
+      item.classList.add("done");
+    } catch (error) {
+      item.textContent += "  (" + (error.message || "failed") + ")";
+    }
+  }
+  training = false;
+  $("voice-train").disabled = false;
+  $("voice-train").textContent = "Record again";
+  closeEarsIfUnused();
+  await loadVoiceId();
+  if (saved < 3) $("voice-state").textContent = "Too few clear recordings. Try again in a quieter place.";
+}
+
+function recordFor(milliseconds) {
+  return new Promise(done => {
+    const pieces = [];
+    const clip = new MediaRecorder(ears.stream);
+    clip.ondataavailable = event => pieces.push(event.data);
+    clip.onstop = () => done(new Blob(pieces, { type: pieces[0]?.type }));
+    clip.start();
+    setState("listening");
+    setTimeout(() => { clip.stop(); setState("idle"); }, milliseconds);
+  });
+}
+
+async function forgetVoice() {
+  await fetch("/api/voiceprint", { method: "DELETE" });
+  $("voice-steps").replaceChildren();
+  loadVoiceId();
+}
+
+// Close JARVIS: the AI engine stops and the laptop gets its memory back.
+async function shutDown() {
+  stopSpeech();
+  if (conversation) endConversation(false);
+  try { await fetch("/api/shutdown", { method: "POST" }); } catch {}
+  document.body.innerHTML = '<p style="margin:auto;font:16px Consolas,monospace;color:#46e8ff">JARVIS is off. Double-click the JARVIS icon to start it again.</p>';
+}
+
+// ---------- Conversation history and memory ----------
+
+// Clear both the server's conversation and the screen. The memory stays.
+async function clearChat() {
+  try {
+    await fetch("/api/clear", { method: "POST" });
+    stopSpeech();
+    showWelcome();
+  } catch {
+    addMessage("JARVIS is not running. Start server.py again.", "error");
+  }
+}
+
+// Show the conversation that was saved before the last restart.
+async function loadHistory() {
+  try {
+    const { messages } = await (await fetch("/api/history")).json();
+    if (!messages.length) return showWelcome();
+    for (const message of messages) {
+      const bubble = addMessage(message.content, message.role === "user" ? "user" : "jarvis");
+      if (message.role !== "user") addSpeakButton(bubble, message.content);
+    }
+  } catch {
+    showWelcome();
+  }
+}
+
+// Fill the memory panel.
+// The error the server sent, as a sentence.
+async function problem(response, fallback) {
+  const body = await response.json().catch(() => ({}));
+  return typeof body.detail === "string" ? body.detail : fallback;
+}
+
+async function loadFacts() {
+  try {
+    const data = await (await fetch("/api/memory")).json();
+    facts = data.facts;
+    categories = data.categories;
+    const { done, total } = data.interview;
+    $("interview-state").textContent = done >= total
+      ? `Mukammal: ${total} / ${total}. Jawab neeche hain. Dobara karna ho to button dabayein.`
+      : done ? `${done} / ${total} sawal ho gaye. Button dabayein to wahin se aage chalega.`
+      : `${total} sawal: aap, aap ke goals aur aap ka channel. Likh kar ya bol kar jawab dein.`;
+    $("interview-start").textContent = done && done < total ? "Continue interview" : "Start interview";
+    for (const id of ["about-category", "fact-category"]) {
+      const select = $(id), chosen = select.value;
+      select.replaceChildren(new Option("JARVIS chooses", ""),
+                             ...Object.entries(categories).map(([key, name]) => new Option(name, key)));
+      select.value = chosen;
+    }
+    showFacts();
+    showToday();
+  } catch {}
+}
+
+// The 4 categories with their notes, newest first. The search box filters them.
+function showFacts() {
+  const search = $("fact-search").value.trim().toLowerCase();
+  $("categories").replaceChildren(...Object.entries(categories).map(([key, name]) => {
+    const shown = facts.filter(fact => fact.category === key && fact.text.toLowerCase().includes(search)).reverse();
+    const group = document.createElement("div");
+    group.className = "group hud";
+    group.innerHTML = '<h3></h3><ul class="facts"></ul>';
+    group.querySelector("h3").textContent = `${name} · ${shown.length}`;
+    const list = group.querySelector("ul");
+    list.append(...shown.map(factItem));
+    if (!shown.length) {
+      list.append(Object.assign(document.createElement("li"), { className: "empty", textContent: search ? "Nothing found." : EMPTY[key] }));
+    }
+    return group;
+  }));
+}
+
+// One note with its date, a ✎ button to change it and a × button to forget it.
+function factItem(fact) {
+  const item = document.createElement("li");
+  item.innerHTML = '<span dir="auto"></span><button class="forget" type="button" title="Change" aria-label="Change">✎</button>' +
+                   '<button class="forget" type="button" title="Forget" aria-label="Forget">×</button>';
+  const text = item.querySelector("span");
+  text.textContent = fact.text;
+  text.append(Object.assign(document.createElement("small"), { textContent: "Saved " + fact.date }));
+  const [change, forget] = item.querySelectorAll("button");
+  change.onclick = () => changeFact(item, fact);
+  forget.onclick = () => forgetFact(fact.id);
+  return item;
+}
+
+// Change a note in place: its text and its category.
+function changeFact(item, fact) {
+  const form = document.createElement("form");
+  form.className = "edit-form";
+  form.innerHTML = '<input maxlength="300" dir="auto" aria-label="Note"><select aria-label="Category"></select>' +
+                   '<button class="chip">Save</button><button class="chip" type="button">Cancel</button>';
+  const input = form.querySelector("input"), select = form.querySelector("select");
+  input.value = fact.text;
+  select.append(...Object.entries(categories).map(([key, name]) => new Option(name, key)));
+  select.value = fact.category;
+  form.querySelector("button[type=button]").onclick = showFacts;
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (!input.value.trim()) return;
+    const response = await fetch("/api/memory/" + fact.id, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: input.value.trim(), category: select.value }),
+    });
+    if (!response.ok) toast(await problem(response, "Could not change the note."));
+    loadFacts();
+  };
+  item.replaceChildren(form);
+  input.focus();
+}
+
+async function addFact(event) {
+  event.preventDefault();
+  const text = $("fact-input").value.trim();
+  if (!text) return;
+  const response = await fetch("/api/memory", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, category: $("fact-category").value || null }),
+  });
+  if (!response.ok) return toast(await problem(response, "Could not save the note."));
+  $("fact-input").value = "";
+  loadFacts();
+}
+
+// Save a long text about you: the server cuts it into notes.
+async function saveAbout() {
+  const text = $("about").value.trim();
+  if (!text) return;
+  $("about-save").disabled = true;
+  try {
+    const response = await fetch("/api/memory/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, category: $("about-category").value || null }),
+    });
+    if (!response.ok) throw new Error();
+    const { added, private: secret } = await response.json();
+    $("about").value = "";
+    toast(`Saved ${added} new notes.` + (secret ? ` ${secret} not saved: passwords, bank details and ID numbers stay out.` : ""));
+  } catch {
+    toast("Could not save. Is the text shorter than 20000 letters?");
+  }
+  $("about-save").disabled = false;
+  loadFacts();
+}
+
+async function forgetFact(id) {
+  await fetch("/api/memory/" + id, { method: "DELETE" });
+  loadFacts();
+}
+
+// The knowledge files JARVIS has read. read = true reads new and changed files first.
+async function loadKnowledge(read = false) {
+  $("knowledge-read").disabled = true;
+  try {
+    const response = await fetch(read ? "/api/knowledge/read" : "/api/knowledge", read ? { method: "POST" } : {});
+    const data = await response.json();
+    $("files").replaceChildren(...data.files.map(file => {
+      const item = document.createElement("li");
+      item.textContent = file.name + " ";
+      item.append(Object.assign(document.createElement("small"), { textContent: file.notes ? `${file.notes} parts` : "no text found" }));
+      return item;
+    }));
+    if (!data.files.length) $("files").append(Object.assign(document.createElement("li"), { textContent: "No files yet." }));
+    if (read) {
+      const unreadable = data.unreadable.length ? ` No text in: ${data.unreadable.join(", ")} (a scanned PDF has only pictures).` : "";
+      toast(`Read ${data.read.length} new or changed files.${unreadable}`);
+    }
+  } catch {}
+  $("knowledge-read").disabled = false;
+}
+
+// The interview runs in the chat, so the questions can be spoken and answered by voice.
+function startInterview() {
+  showPage("home");
+  $("input").value = "interview shuru karo";
+  sendMessage();
+}
+
+// Show one page: Home, Memory, My voice, Approval, or a page of a later phase.
+function showPage(page) {
+  document.querySelectorAll("video").forEach(player => player.pause());
+  if (READY.includes(page)) {
+    for (const name of READY) $("page-" + name).hidden = name !== page;
+    $("page-soon").hidden = true;
+  } else {
+    for (const name of READY) $("page-" + name).hidden = true;
+    const [title, phase, text] = SOON[page];
+    $("soon-title").textContent = title;
+    $("soon-text").innerHTML = `<b>${phase} of the plan.</b> `;
+    $("soon-text").append(text, " This page is not built yet.");
+    $("page-soon").hidden = false;
+  }
+  document.querySelectorAll("[data-page]").forEach(button =>
+    button.setAttribute("aria-current", button.dataset.page === page ? "page" : "false"));
+  if (page === "home") holo.resize();
+  if (page === "memory") $("about").focus();
+  if (page === "content") document.querySelectorAll("#script-result textarea").forEach(fitHeight);
+}
+
+// The Mute / Male / Female buttons. The choice is kept for the next visit.
+function chooseVoice(choice) {
+  voice = choice;
+  localStorage.setItem("voice", choice);
+  document.querySelectorAll("[data-voice]").forEach(button =>
+    button.setAttribute("aria-pressed", button.dataset.voice === choice));
+  if (choice === "off") stopSpeech();
+  setState(document.body.dataset.state);
+}
+
+// ---------- The hologram: a globe of light points with rings, drawn 30 times a second ----------
+
+const holo = (() => {
+  const canvas = $("holo");
+  const draw = canvas.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Points spread evenly over a ball (the "golden angle" spiral).
+  const COUNT = 460;
+  const points = Array.from({ length: COUNT }, (_, i) => {
+    const y = 1 - (i + 0.5) / COUNT * 2;
+    const r = Math.sqrt(1 - y * y);
+    const a = i * 2.39996;
+    return { x: Math.cos(a) * r, y, z: Math.sin(a) * r };
+  });
+  let turn = 0, glow = 0, wave = 0, last = 0, width = 0, height = 0;
+
+  function resize() {
+    const scale = Math.min(devicePixelRatio, 2);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    draw.setTransform(scale, 0, 0, scale, 0, 0);
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (now - last < 33) return;  // About 30 frames a second is enough, and saves the laptop's power.
+    const step = Math.min(3, (now - last) / 33);
+    last = now;
+    const state = document.body.dataset.state;
+    const target = state === "listening" ? 0.35 + level * 1.4 : state === "speaking" ? 0.55 : state === "thinking" ? 0.4 : 0.15;
+    glow += (target - glow) * 0.15 * step;
+    turn += (state === "thinking" ? 0.035 : 0.006) * step * (still ? 0 : 1);
+    wave += 0.12 * step;
+    const speakingPulse = state === "speaking" ? (Math.sin(wave * 1.7) * 0.5 + 0.5) * 0.6 + Math.random() * 0.25 : 0;
+    const flicker = Math.random() < 0.02 ? 0.6 : 1;
+
+    draw.clearRect(0, 0, width, height);
+    const cx = width / 2, cy = height * 0.4;
+    const radius = Math.min(width, height) * 0.22;
+    const base = cy + radius * 1.6;  // Where the projector sits, above the texts at the bottom.
+    const hue = state === "listening" ? "255, 110, 140" : "70, 232, 255";
+    draw.globalCompositeOperation = "lighter";
+
+    // The beam from the projector below.
+    const beam = draw.createLinearGradient(0, base, 0, cy - radius);
+    beam.addColorStop(0, `rgba(${hue}, ${0.22 * flicker})`);
+    beam.addColorStop(1, "rgba(70, 232, 255, 0)");
+    draw.fillStyle = beam;
+    draw.beginPath();
+    draw.moveTo(cx - radius * 0.25, base);
+    draw.lineTo(cx - radius * 1.25, cy - radius * 0.2);
+    draw.lineTo(cx + radius * 1.25, cy - radius * 0.2);
+    draw.lineTo(cx + radius * 0.25, base);
+    draw.fill();
+    draw.strokeStyle = `rgba(${hue}, 0.7)`;
+    draw.lineWidth = 2;
+    draw.beginPath();
+    draw.ellipse(cx, base, radius * 0.32, radius * 0.07, 0, 0, Math.PI * 2);
+    draw.stroke();
+
+    // The glowing core.
+    const core = draw.createRadialGradient(cx, cy, 0, cx, cy, radius * (1.1 + glow));
+    core.addColorStop(0, `rgba(${hue}, ${0.5 * flicker})`);
+    core.addColorStop(0.35, `rgba(${hue}, ${0.12 + glow * 0.15})`);
+    core.addColorStop(1, "rgba(0, 0, 0, 0)");
+    draw.fillStyle = core;
+    draw.fillRect(cx - radius * 3, cy - radius * 3, radius * 6, radius * 6);
+
+    // The globe of points. Speaking makes waves run over it; listening makes it grow with your voice.
+    const tilt = 0.35, cosT = Math.cos(turn), sinT = Math.sin(turn), cosX = Math.cos(tilt), sinX = Math.sin(tilt);
+    const scanY = state === "thinking" ? Math.sin(wave * 0.6) : 9;
+    for (const p of points) {
+      const push = 1 + (state === "listening" ? level * 0.35 : 0)
+                 + speakingPulse * 0.12 * Math.sin(p.y * 7 + wave * 2);
+      let x = (p.x * cosT - p.z * sinT) * push;
+      let z = (p.x * sinT + p.z * cosT) * push;
+      let y = p.y * push;
+      [y, z] = [y * cosX - z * sinX, y * sinX + z * cosX];
+      const depth = (z + 1.4) / 2.8;
+      const scale = radius / (1.9 - z * 0.45);
+      const sx = cx + x * scale * 1.7, sy = cy + y * scale * 1.7;
+      const near = Math.abs(p.y - scanY) < 0.06;
+      draw.fillStyle = near ? `rgba(255, 255, 255, 0.95)` : `rgba(${hue}, ${(0.15 + depth * 0.75) * flicker})`;
+      const size = near ? 2.6 : 0.8 + depth * 1.6;
+      draw.fillRect(sx - size / 2, sy - size / 2, size, size);
+    }
+
+    // Rings around the globe, each turning its own way.
+    const rings = [[1.45, 0.28, 1, [6, 10]], [1.7, 0.18, -0.6, [2, 6]], [1.2, 0.36, 0.4, [24, 8]]];
+    for (const [size, flat, speed, dash] of rings) {
+      draw.setLineDash(dash);
+      draw.lineDashOffset = -turn * 200 * speed;
+      draw.strokeStyle = `rgba(${hue}, ${0.35 + glow * 0.4})`;
+      draw.lineWidth = 1.2;
+      draw.beginPath();
+      draw.ellipse(cx, cy, radius * size, radius * size * flat, -0.12, 0, Math.PI * 2);
+      draw.stroke();
+    }
+    draw.setLineDash([]);
+
+    // A ring of bars that follows the microphone or JARVIS's voice.
+    const bars = 64;
+    for (let i = 0; i < bars; i++) {
+      const angle = (i / bars) * Math.PI * 2 + turn;
+      const loud = state === "listening" ? level : state === "speaking" ? speakingPulse * (0.5 + 0.5 * Math.sin(i * 1.3 + wave * 3)) : 0.05;
+      const inner = radius * 1.95, outer = inner + 4 + loud * radius * 0.45;
+      draw.strokeStyle = `rgba(${hue}, ${0.25 + loud * 0.7})`;
+      draw.lineWidth = 2;
+      draw.beginPath();
+      draw.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner * 0.98);
+      draw.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer * 0.98);
+      draw.stroke();
+    }
+    draw.globalCompositeOperation = "source-over";
+    level *= 0.92;  // Falls back slowly when the microphone goes quiet.
+  }
+
+  addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(frame);
+  return { resize };
+})();
+
+// ---------- Buttons ----------
+
+document.querySelectorAll("[data-voice]").forEach(button =>
+  button.addEventListener("click", () => chooseVoice(button.dataset.voice)));
+$("form").addEventListener("submit", sendMessage);
+$("clear").addEventListener("click", clearChat);
+$("mic").addEventListener("click", () => toggleMic());
+$("wake-button").addEventListener("click", () => setWake(!wakeOn));
+$("holo").addEventListener("click", tapHologram);
+$("holo").addEventListener("keydown", event => (event.key === "Enter" || event.key === " ") && tapHologram());
+document.querySelectorAll("[data-page]").forEach(button =>
+  button.addEventListener("click", () => showPage(button.dataset.page)));
+$("power").addEventListener("click", shutDown);
+$("fact-form").addEventListener("submit", addFact);
+$("about-save").addEventListener("click", saveAbout);
+$("fact-search").addEventListener("input", showFacts);
+$("interview-start").addEventListener("click", startInterview);
+$("knowledge-open").addEventListener("click", () => fetch("/api/knowledge/open", { method: "POST" }));
+$("knowledge-read").addEventListener("click", () => loadKnowledge(true));
+$("voice-train").addEventListener("click", trainVoice);
+$("voice-forget").addEventListener("click", forgetVoice);
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  stopSpeech();
+});
+chooseVoice(voice);
+if (localStorage.getItem("wake") === "on") setWake(true);
+loadHistory();
+loadFacts();
+loadKnowledge();
+loadVoiceId();
+showWaiting();
+showToday();
+if (location.hash === "#memory") showPage("memory");  // http://127.0.0.1:8000/#memory opens the Memory page.
+</script>
+<script src="/studio.js"></script>
+</body>
+</html>

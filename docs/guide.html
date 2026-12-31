@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<title>JARVIS Project Guide</title>
+<style>
+  @page { size: A4; margin: 18mm 17mm 20mm; @bottom-center { content: counter(page); font: 9pt "Segoe UI"; color: #555; } }
+  body { font: 10.5pt/1.55 "Segoe UI", sans-serif; color: #1c2429; margin: 0; }
+  h1 { font-size: 25pt; margin: 0 0 4pt; }
+  h2 { font-size: 17pt; margin: 26pt 0 8pt; color: #0b5c78; break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 20pt 0 4pt; break-after: avoid; }
+  p, ul, ol { margin: 0 0 8pt; } li { margin-bottom: 3pt; }
+  table { break-inside: avoid; width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; }
+  th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid #cdd6da; }
+  th { background: #eaf1f4; } tr { break-inside: avoid; }
+  td:first-child { width: 31%; }
+  code, pre { font-family: Consolas, monospace; }
+  code { font-size: 9.5pt; }
+  pre { font-size: 8.3pt; line-height: 1.42; background: #f4f7f8; border: 1px solid #d8e0e3; padding: 8pt;
+        white-space: pre-wrap; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  a { color: #0b5c78; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<h1>JARVIS Project Guide</h1>
+<p>Version 0.9 · December 2026 · Plan: aap ka PDF "Jarvis_YouTube_AI_Model"</p>
+<p>Ye guide batati hai ke JARVIS kaise chalta hai, har file aur har function kya karta hai, aur kaunsi language kahan use hui hai. Har file ka poora code bhi sath diya gaya hai.</p>
+
+<ol>
+  <li><a href="#status">JARVIS abhi kya kar sakta hai</a></li>
+  <li><a href="#run">Install aur run karna</a></li>
+  <li><a href="#tech">Languages aur libraries</a></li>
+  <li><a href="#flow">Aap ka message kahan se kahan jata hai</a></li>
+  <li><a href="#files">Har file aur har function</a></li>
+  <li><a href="#concepts">Code ke zaroori concepts</a></li>
+  <li><a href="#errors">Errors aur un ka hal</a></li>
+  <li><a href="#next">Aage kya banega</a></li>
+</ol>
+
+<h2 id="status">1. JARVIS abhi kya kar sakta hai</h2>
+<p><b>JARVIS chalne ke liye Claude ya koi paid service istemal nahi karta.</b> AI model, awaaz, wake word aur voice ID sab aap ke laptop par chalte hain. Models download hone ke baad internet sirf websites kholne, Research, aur videos ki Hindi awaaz (Madhur) ke liye chahiye. Madhur Microsoft ki free awaaz hai: script ke alfaaz un ke server par jate hain. Internet na ho to laptop ki Piper awaaz bolti hai.</p>
+<ul>
+  <li><b>Desktop icon:</b> desktop par JARVIS icon par double-click karein. JARVIS background mein start hota hai aur browser mein khul jata hai. "Shut down" button se band hota hai.</li>
+  <li><b>Dashboard</b> aap ke plan (PDF ka page 4) jaisa: left par agents ke pages, beech mein hologram aur baat cheet, right par "Aaj ka kaam" aur "Approval ka intezar".</li>
+  <li><b>Hologram:</b> roshni ke points ka globe, rings aur projector. Sunte waqt aap ki awaaz ke saath bara hota hai, sochte waqt tez ghoomta hai, bolte waqt us par lehrein chalti hain.</li>
+  <li><b>Baat cheet (conversation):</b> hologram dabayein ya "Hey JARVIS" kahein. Phir bas bolte jayein: har jawab ke baad JARVIS khud dobara sunta hai, do logon ki tarah. "bas" ya "stop" kehne par, ya 8 second khamoshi par baat cheet khatam.</li>
+  <li><b>Sirf aap ki awaaz:</b> "My voice" page par 5 jumle parh kar JARVIS ko apni awaaz sikhayein. Phir doosri awaazon ka "Hey JARVIS" aur un ke bole hue sawal nazar andaz hote hain. Likhna hamesha chalta hai.</li>
+  <li><b>Tez jawab:</b> JARVIS pehla jumla likhte hi bolna shuru kar deta hai, poora jawab khatam hone ka intezar nahi karta. Jawab chhote rakhe jate hain.</li>
+  <li><b>Memory ke 4 khane:</b> Meri life, Mera channel, Kaam ka record, Knowledge. Notes Memory page par likhein, badlein (✎), bhulayein (×) aur dhoondein. "Yaad rakho ke ..." bhi chalta hai. Har sawal ke saath AI ko sirf milte julte notes jaate hain.</li>
+  <li><b>Intro interview:</b> "interview shuru karo" kahein. JARVIS 6 sawal poochta hai (aap, goals, channel) aur har jawab save karta hai. "agla" sawal chhorta hai, "bas" rokta hai, aur baad mein wahin se aage chalta hai.</li>
+  <li><b>Khud poochna:</b> aap "Mera naam Ali hai" jaisi baat karein to JARVIS poochta hai "Kya isay yaad rakh loon?". Sirf haan par save hota hai.</li>
+  <li><b>Knowledge files:</b> <code>data\knowledge</code> folder mein .txt, .md, .pdf ya .docx rakhein. JARVIS in mein se jawab ke liye sahi hissa dhoondta hai.</li>
+  <li><b>Privacy:</b> password, bank details aur ID numbers pehchane jayein to save nahi hote. Ye pakke patterns hain, har shakal nahi pakar sakte, is liye aisi cheezein JARVIS ko na batayein.</li>
+  <li><b>Backup:</b> JARVIS start hone par din mein ek dafa memory ki copy <code>data\backups</code> mein banti hai. Aakhri 8 rehti hain.</li>
+  <li><b>Research:</b> topic dein, ya kahein "C++ loops par 5 minute ki video banao". JARVIS Wikipedia se facts (link ke saath), YouTube ki search suggestions aur Stack Overflow ke sawal laata hai, phir 3 angles deta hai.</li>
+  <li><b>Content:</b> ek angle chunein. JARVIS scenes mein script likhta hai (hook, wada, samjhana, subscribe, practice, ending), phir title, description, tags aur pinned comment. Har line badli ja sakti hai, aur koi bhi scene dobara likhwaya ja sakta hai.</li>
+  <li><b>Pictures aur Video:</b> script manzoor karne ke baad "Video banao" dabayein. JARVIS har scene ki slide, Hindi awaaz (Madhur), Roman captions, thumbnail aur 1920x1080 ka MP4 banata hai. Urdu aur English subtitles alag files mein, YouTube ke CC button ke liye. Videos page par wahin dekh sakte hain. Apni picture bhi laga sakte hain.</li>
+  <li><b>Approval aur Publishing:</b> video dekh kar checklist poori karein, phir Yes, No ya "Yeh badlo". Yes par JARVIS <code>upload</code> folder banata hai: video, thumbnail, captions, title, description, tags aur qadam. Upload aap khud YouTube Studio mein karte hain.</li>
+  <li><b>Laptop control:</b> programs, folders aur websites kholna, Google ya YouTube par search, awaaz kam ya zyada, laptop lock. Har kaam se pehle ijazat. Poori list <a href="#laptop">yahan</a>.</li>
+  <li>Jawab male ya female awaaz mein. English jawab English awaaz mein, Urdu aur Roman Urdu jawab Urdu awaaz mein.</li>
+</ul>
+<p>Voice, wake word aur conversation sirf browser mein hain. Terminal (<code>main.py</code>) mein likh kar baat aur laptop control chalte hain. Analytics agent abhi nahi bana. Un ki tarteeb <a href="#next">section 8</a> mein hai.</p>
+
+<h2 id="run">2. Install aur run karna</h2>
+<h3>Sirf pehli dafa</h3>
+<p>JARVIS ko do cheezein chahiye, jo project ke andar hi rehti hain:</p>
+<table>
+  <tr><th>Folder</th><th>Kya hai aur kahan se aata hai</th></tr>
+  <tr><td><code>engine</code></td><td><code>llama.cpp</code>, jo AI model ko chalata hai. GitHub par <code>ggml-org/llama.cpp</code> ki "win-cpu-x64" zip (26 MB), isi folder mein extract ki hui.</td></tr>
+  <tr><td><code>models\llm</code></td><td>AI model <code>gemma-3-4b-it-Q4_K_M.gguf</code> (2.5 GB), jo JARVIS istemal karta hai. Hugging Face par <code>unsloth/gemma-3-4b-it-GGUF</code>. Pehla model <code>Llama-3.2-3B-Instruct-Q4_K_M.gguf</code> (2 GB, Hugging Face par <code>unsloth/Llama-3.2-3B-Instruct-GGUF</code>) bhi yahin hai, wapas jane ke liye.</td></tr>
+  <tr><td><code>models\faster-whisper-small</code></td><td>Awaaz ko text banane wala Whisper model (480 MB). Hugging Face par <code>Systran/faster-whisper-small</code>.</td></tr>
+  <tr><td><code>models\wakeword</code></td><td>"Hey JARVIS" ke teen chhote models (har ek taqreeban 1 MB): <code>melspectrogram.onnx</code>, <code>embedding_model.onnx</code> aur <code>hey_jarvis_v0.1.onnx</code>. GitHub par <code>dscripka/openWakeWord</code> ki release v0.5.1. Ye models sirf zaati (non-commercial) istemal ke liye free hain.</td></tr>
+  <tr><td><code>models\voiceid</code></td><td>Awaaz pehchanne wala model <code>wespeaker_en_voxceleb_resnet34_LM.onnx</code> (26 MB). GitHub par <code>k2-fsa/sherpa-onnx</code> ki release "speaker-recongition-models". Ye awaaz ke andaaz ko pehchanta hai, zubaan ko nahi, is liye Urdu ke liye bhi chalta hai.</td></tr>
+  <tr><td><code>models\piper</code></td><td>Chaar awaazein, har ek 63 MB: English male (ryan), English female (amy), Urdu male (fasih), Urdu female (aegis_female). Hugging Face par <code>rhasspy/piper-voices</code>. Har <code>.onnx</code> file ke sath us ki <code>.onnx.json</code> file bhi zaroori hai.</td></tr>
+</table>
+<p>Python libraries project ke <code>.venv</code> folder mein install hain. Naye computer par: <code>.\.venv\Scripts\python -m pip install -r requirements.txt</code>.</p>
+<h3>Har dafa</h3>
+<p><b>Aasan tareeqa:</b> desktop par <b>JARVIS</b> icon par double-click karein. Ek chhoti window "JARVIS is starting" likhti hai, aadhe minute mein browser khul jata hai aur window band ho jati hai. JARVIS pehle se chal raha ho to sirf page khulta hai. Band karne ke liye page par <b>Shut down</b> dabayein.</p>
+<p>Icon gum ho jaye to project folder mein <code>.\.venv\Scripts\python make_shortcut.py</code> chalayein, ye dobara bana dega.</p>
+<p>VS Code ke terminal se bhi chala sakte hain:</p>
+<table>
+  <tr><th>Command</th><th>Kya hoga</th></tr>
+  <tr><td><code>.\.venv\Scripts\python main.py</code></td><td>Terminal mein baat karein. <code>/clear</code> nayi conversation shuru karta hai, <code>/memory</code> yaad ki hui baatein dikhata hai, <code>/exit</code> band karta hai.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python server.py</code></td><td>Browser (Edge ya Chrome) mein <code>http://127.0.0.1:8000</code> kholein. <code>--open</code> lagayein to browser khud khulta hai. Band karne ke liye Ctrl+C ya page ka "Shut down".</td></tr>
+  <tr><td><code>.\.venv\Scripts\python -m pytest</code></td><td>Automatic tests chalte hain. In ke liye AI model zaroori nahi.</td></tr>
+  <tr><td><code>.\.venv\Scripts\python docs\build_pdf.py</code></td><td>Dono PDF guides dobara banti hain: ye wali naye code ke sath, aur <code>JARVIS_Start_Guide.pdf</code>.</td></tr>
+</table>
+
+<h2 id="tech">3. Languages aur libraries</h2>
+<table>
+  <tr><th>Language</th><th>Kahan aur kyun</th></tr>
+  <tr><td>Python 3.11</td><td>AI brain, server aur tests. AI ki zyada tar libraries Python mein hain.</td></tr>
+  <tr><td>HTML</td><td>Browser page ka dhancha: input box, buttons, chat area.</td></tr>
+  <tr><td>CSS</td><td>Page ke colors, size aur layout.</td></tr>
+  <tr><td>JavaScript</td><td>Browser mein message bhejna, jawab dikhana, mic se recording karna, awaaz chalana, hologram aur dashboard ke pages.</td></tr>
+  <tr><td>SQL</td><td>Database se baat karne ki language. <code>memory.py</code> is se notes save karta, dhoondta aur badalta hai.</td></tr>
+  <tr><td>JSON</td><td><code>history.json</code> (conversation) aur <code>voiceprint.json</code> ka format. Notepad mein bhi parha ja sakta hai.</td></tr>
+</table>
+<table>
+  <tr><th>Tool ya library</th><th>Kaam</th></tr>
+  <tr><td>llama.cpp (program)</td><td>AI model ko laptop par chalata hai, baghair GPU ke bhi.</td></tr>
+  <tr><td>Gemma 3 4B (model)</td><td>Asal AI jo jawab likhta hai. Google ka free model, baghair GPU ke bhi chalta hai. Pehle Llama 3.2 3B tha; <a href="#models">muqabla yahan</a>.</td></tr>
+  <tr><td><code>fastapi</code></td><td>Web API banata hai, yani woh addresses jin par browser request bhejta hai.</td></tr>
+  <tr><td><code>uvicorn</code></td><td>FastAPI ko server ke taur par chalata hai.</td></tr>
+  <tr><td><code>pydantic</code></td><td>Check karta hai ke browser ne sahi data bheja. FastAPI ke sath install hota hai.</td></tr>
+  <tr><td><code>httpx</code></td><td>Python se llama.cpp ko messages bhejta hai.</td></tr>
+  <tr><td><code>pytest</code></td><td>Tests chalata hai.</td></tr>
+  <tr><td><code>faster-whisper</code></td><td>Whisper model chalata hai, jo recording sun kar text likhta hai. Andar se <code>ctranslate2</code> aur recording kholne ke liye <code>av</code> use karta hai.</td></tr>
+  <tr><td><code>edge-tts</code></td><td>Videos ki awaaz (Madhur). Microsoft ki free service, koi key nahi. Ye unofficial raasta hai, is liye kisi din band ho sakta hai; tab Piper bolta hai.</td></tr>
+  <tr><td><code>av</code> (PyAV)</td><td>FFmpeg Python ke andar: awaaz kholna aur MP4 banana. Alag se FFmpeg install nahi karna parta.</td></tr>
+  <tr><td>Microsoft Edge (chhupa hua)</td><td>Slides ki tasveer leta hai, kyunki browser Urdu huroof sahi jorta hai. Pehle se Windows mein hota hai.</td></tr>
+  <tr><td>Noto Nastaliq Urdu (font)</td><td>Slides par Urdu likhai, agar aap Urdu mein likhein. Free license (<code>app/web/fonts/OFL.txt</code>).</td></tr>
+  <tr><td><code>piper-tts</code></td><td>Text ko insani awaaz mein badalta hai. Andar se <code>onnxruntime</code> use karta hai.</td></tr>
+  <tr><td><code>openwakeword</code></td><td>"Hey JARVIS" pehchanta hai. Har 80 milliseconds ki awaaz par taqreeban 3 ms CPU lagta hai, is liye hamesha chal sakta hai. Andar se <code>onnxruntime</code>, <code>numpy</code> aur <code>scipy</code> use karta hai.</td></tr>
+  <tr><td><code>websockets</code></td><td>Uvicorn ko WebSocket chalane ke qabil banata hai. WebSocket ek khula rasta hai jis par browser lagataar awaaz bhejta rehta hai.</td></tr>
+  <tr><td><code>numpy</code></td><td>Numbers ki lambi lists par tez hisaab. Awaaz bhi numbers ki list hoti hai.</td></tr>
+  <tr><td>AudioWorklet (browser)</td><td>Browser ki apni cheez jo mic ki awaaz ko chhote tukron mein deti hai, taake wake word lagataar sun sake.</td></tr>
+  <tr><td><code>sherpa-onnx</code></td><td>Voice ID model chalata hai: recording se 256 numbers ka "voiceprint" banata hai.</td></tr>
+  <tr><td><code>sqlite3</code></td><td>SQLite database, Python ke andar hi aata hai. Poora database ek file hai: <code>data\jarvis.db</code>.</td></tr>
+  <tr><td><code>pypdf</code></td><td>Knowledge folder ki PDF files se text nikalta hai. Scan ki hui PDF (sirf tasveer) se text nahi nikalta.</td></tr>
+  <tr><td><code>pillow</code></td><td>Tasveerein banata hai. Desktop icon banata hai, aur video mein slides ki tasveerein kholta hai.</td></tr>
+  <tr><td>Canvas (browser)</td><td>Browser ki apni drawing board. Hologram isi par har second 30 dafa banaya jata hai.</td></tr>
+  <tr><td>Batch file (<code>.bat</code>)</td><td>Windows ke commands ki list. <code>start_jarvis.bat</code> JARVIS ko start karta hai.</td></tr>
+  <tr><td>MediaRecorder (browser)</td><td>Browser ki apni cheez jo mic se awaaz record karti hai. Kuch install nahi karna parta.</td></tr>
+</table>
+
+<h2 id="flow">4. Aap ka message kahan se kahan jata hai</h2>
+<p>Farz karein aap ne browser mein "Salam" likha:</p>
+<ol>
+  <li><code>index.html</code> ka <code>sendMessage</code> function message ko <code>/api/chat</code> par bhejta hai.</li>
+  <li><code>routes.py</code> ka <code>chat</code> function message check karta hai aur brain ko deta hai.</li>
+  <li><code>llm.py</code> ka <code>JarvisBrain.chat</code> tarteeb se dekhta hai: interview chal raha hai? laptop ka kaam hai? "yaad rakho" kaha? In teeno ka jawab AI ke baghair foran milta hai.</li>
+  <li>Warna <code>memory.py</code> ka <code>notes_for</code> sawal se milte julte notes dhoondta hai. Phir chaar cheezein jurti hain: personality, pichle messages, notes aur naya message.</li>
+  <li>llama.cpp ye sab AI model ko deta hai, aur model jawab likhna shuru karta hai.</li>
+  <li>Jawab tukron mein wapas aata hai, is liye poora hone se pehle hi screen par dikhne lagta hai.</li>
+  <li>Jawab mukammal hone par sawal aur jawab dono history mein, aur <code>data\history.json</code> mein save hote hain.</li>
+</ol>
+<p>Terminal mein steps 1 aur 2 nahi hote. <code>main.py</code> seedha brain se baat karta hai.</p>
+<h3>Jab aap bol kar poochte hain</h3>
+<ol>
+  <li>"Mic" dabane par <code>toggleMic</code> recording shuru karta hai aur button "Stop" ban jata hai.</li>
+  <li>"Stop" dabane par <code>sendRecording</code> recording ko <code>/api/listen</code> par bhejta hai.</li>
+  <li><code>routes.py</code> ka <code>listen</code> recording <code>voice.py</code> ke <code>Voice.listen</code> ko deta hai.</li>
+  <li>Whisper pehle pehchanta hai ke aap ne English boli ya Urdu, phir text likhta hai.</li>
+  <li>Text input box mein aata hai aur upar wale steps ki tarah chat mein chala jata hai.</li>
+  <li>Jawab poora hone par <code>speak</code> function use <code>/api/speak</code> par bhejta hai, agar "Voice off" select na ho.</li>
+  <li><code>Voice.speak</code> Piper se WAV awaaz banata hai aur browser use chala deta hai.</li>
+</ol>
+
+<h3>Jab JARVIS kuch yaad rakhta hai</h3>
+<ol>
+  <li>"Yaad rakho ke main chai peeta hoon": <code>fact_to_remember</code> baat alag karta hai aur <code>add_fact</code> foran save karta hai.</li>
+  <li>"Mujhe chai pasand hai": <code>worth_remembering</code> pehchanta hai ke ye aap ke baare mein hai. AI ke jawab ke baad sawal aata hai "Kya isay yaad rakh loon?" aur Yes / No buttons.</li>
+  <li>Har dafa <code>is_private</code> check karta hai. Password ya ID number mile to note save nahi hota, aur conversation mein bhi asli message ki jagah sirf ek ittila likhi jati hai.</li>
+  <li>Khana aap na chunein to <code>guess_category</code> chunta hai: "video", "channel" jaise alfaaz par Mera channel, warna Meri life.</li>
+</ol>
+
+<h3>Jab aap laptop par koi kaam kehte hain</h3>
+<ol>
+  <li>Aap kehte hain "notepad kholo". Message pehle ki tarah <code>JarvisBrain.chat</code> tak pahunchta hai.</li>
+  <li><code>_laptop</code> function <code>actions.py</code> ke <code>find_action</code> se poochta hai ke ye laptop ka kaam hai ya nahi. Ye AI model nahi, pakke patterns hain, is liye fauran aur har dafa ek jaisa jawab milta hai.</li>
+  <li>Kaam mila to wo <b>chalta nahi</b>. JARVIS sirf poochta hai: "Kya main Notepad khol doon? Haan ya na kahein." Kaam <code>self.waiting</code> mein intezar karta hai.</li>
+  <li>Browser ko <code>X-Jarvis-Waiting</code> header milta hai, is liye jawab ke neeche "Allow" aur "Don't allow" buttons aate hain.</li>
+  <li>Aap "Allow" dabayein, "haan" likhein ya bolein. Tab hi kaam chalta hai, aur JARVIS batata hai "Notepad khol diya."</li>
+  <li>Aap "na" kahein, koi aur baat karein, ya 2 minute guzar jayen, to kaam bhula diya jata hai. Purana sawal baad mein "haan" se kabhi nahi chalta.</li>
+</ol>
+<p>"Hey JARVIS" se poocha ho to JARVIS sawal bol kar khud dobara sunta hai, taake aap haath lagaye baghair "haan" keh sakein.</p>
+<p>Test kiya gaya tha ke kya AI model khud samajh sakta hai (tool calling). Ye chhota model aam sawalon ("What is Python?") par bhi website kholne lagta tha, aur "volume band karo" par awaaz barhata tha. Is liye pakke patterns chune gaye.</p>
+
+<h3>Jab aap "Hey JARVIS" kehte hain ya hologram dabate hain</h3>
+<ol>
+  <li>"Hey JARVIS" button on ho to <code>openEars</code> mic kholta hai aur <code>connectWake</code> server se <code>/api/wake</code> par WebSocket jorta hai.</li>
+  <li>Browser ka AudioWorklet har 80 ms ki awaaz ka tukra deta hai. <code>onSound</code> usay server ko bhejta hai, magar sirf jab JARVIS sawal ka intezar ya kaam na kar raha ho.</li>
+  <li>Server ka <code>wake</code> har tukra <code>WakeWord.hear</code> ko deta hai. "Hey JARVIS" mile to <code>VoiceID.is_owner</code> pichle 2 second ki awaaz check karta hai. Aap ki awaaz ho to <code>wake</code>, warna <code>stranger</code> bhejta hai.</li>
+  <li>Browser <code>startConversation</code> chalata hai: oonchi hoti beep, phir <code>listen</code>.</li>
+  <li><code>watchSilence</code> dekhta hai ke aap kab chup hue. 1.2 second khamoshi par recording khud band ho jati hai.</li>
+  <li><code>/api/listen</code> par server pehle check karta hai ke awaaz aap ki hai (nahi to error 403 aur JARVIS chupchaap phir sunne lagta hai), phir Whisper text banata hai.</li>
+  <li>Jawab aata hai to <code>speakFinishedSentences</code> har poora jumla foran <code>/api/speak</code> ko bhejta hai. Pehla jumla bolna shuru ho jata hai jab baqi jawab abhi likha ja raha hota hai.</li>
+  <li>Bolna khatam hone par JARVIS phir <code>listen</code> karta hai. "bas" kahein, hologram dabayein, ya 8 second chup rahein to baat cheet khatam (neeche jaati beep).</li>
+</ol>
+<p>JARVIS bol raha ho aur aap ki awaaz sikhai ja chuki ho, to "Hey JARVIS" keh kar usay beech mein rok sakte hain. Voice ID ke baghair ye band hai, taake JARVIS ki apni awaaz usay na jagaye. Hologram dabane ya Esc se bhi bolna rukta hai.</p>
+<p>Ye awaaz sirf aap ke laptop ke andar browser se server tak jati hai. Kahin save nahi hoti. Sirf "My voice" ke 5 jumlon ke numbers (voiceprint, awaaz nahi) <code>data\voiceprint.json</code> mein save hote hain.</p>
+
+<h3 id="video">Topic se script tak</h3>
+<ol>
+  <li>Research page par topic, lambai aur zubaan chunein. <code>Studio.create</code> project banata hai (halat: idea) aur <code>start_research</code> kaam alag thread mein shuru karta hai, taake page na jame.</li>
+  <li><code>research.py</code> Gemma se topic ka English naam aur Wikipedia ke 3 articles poochta hai, phir websites se maloomat laata hai. Bahar sirf topic jata hai, aap ki memory nahi.</li>
+  <li>Facts article ke pehle jumle hain, lafz ba lafz. AI se facts nahi likhwaye jate, kyunki chhota model ghar leta hai.</li>
+  <li>Gemma 3 angles deta hai. Aap ek chunte hain (halat: research).</li>
+  <li><code>content.py</code> pehle naqsha banata hai, phir ek ek scene likhta hai. Har scene foran save hota hai. JARVIS band ho jaye ya aap Stop dabayein, to "Wahin se aage likho" se kaam aage chalta hai.</li>
+  <li>Script Urdu huroof mein likhi jati hai, kyunki test mein Gemma Roman Urdu mein jumle tor deta tha. Roman aur Hindi version <code>hindi.py</code> lafz ba lafz lughat se banata hai, is liye koi lafz badalta nahi. Lughat mein na ho to lafz Gemma se ek dafa poocha jata hai aur <code>sounds</code> table mein yaad rehta hai.</li>
+  <li>Halat ab "script" hai. Aap parhein, badlein, teen khanon par tick karein, aur "Script theek hai" dabayein (halat: media). Baad mein kuch badla to dobara check karna hoga.</li>
+  <li>Sab kuch <code>projects\&lt;naam&gt;</code> mein bhi hai: <code>research.md</code>, <code>script.json</code>, <code>script.txt</code> (Urdu huroof AI awaaz ke liye, aur Roman Urdu aap ke parhne ke liye) aur <code>upload.txt</code>.</li>
+</ol>
+<p><b>Script hamesha khud check karein.</b> Facts source se aate hain, magar script ke jumle aur code Gemma likhta hai aur wo ghalat ho sakte hain. Agents ke kaam ke dauran chat ke jawab der se aate hain, kyunki AI engine ek hi hai.</p>
+
+<h3 id="movie">Script se MP4 tak</h3>
+<ol>
+  <li>Content page par script manzoor karein, phir "Video banao". <code>Studio.start_video</code> manzoori ke baghair kaam shuru nahi karta.</li>
+  <li>Purani script mein slide ka text na ho to Gemma sirf slide likhta hai (points aur code). Nayi scripts mein ye pehle se hota hai.</li>
+  <li><b>Hindi awaaz ke liye tayyari:</b> Hindi awaaz Urdu huroof ke zyada tar lafz chhor deti hai. Is liye <code>hindi.py</code> script ko Hindi huroof mein likhta hai, lafz wahi rehte hain. Script aap ke liye Urdu mein hi rehti hai. Phir Gemma har jumle ka English tarjuma karta hai.</li>
+  <li><code>voiceover.py</code> har scene ki awaaz alag file mein banata hai, ek waqt mein teen. Microsoft jawab na de to 3 dafa koshish. Aap ek scene badlein to sirf wahi dobara bolta hai.</li>
+  <li><code>slides.py</code> chhupe hue Edge mein <code>slide.html</code> kholta hai aur har caption ke liye ek tasveer leta hai. Points ek ek kar ke aate hain.</li>
+  <li><code>movie.py</code> tasveerein aur awaaz jor kar <code>video.mp4</code> banata hai. Bante waqt naam <code>making.mp4</code> hota hai, is liye adhoori video kabhi asli video ki jagah nahi leti.</li>
+  <li>Project folder mein: <code>video.mp4</code>, <code>captions.srt</code> (Urdu subtitles), <code>captions-english.srt</code> (English subtitles), <code>thumbnail.jpg</code>, aur <code>slides</code> folder. Halat ab "video" hai.</li>
+</ol>
+<p><b>English subtitles khud check karein.</b> Tarjuma Gemma karta hai aur ghalti kar sakta hai. <code>captions-english.srt</code> Notepad mein khul jati hai.</p>
+<p>Apni picture lagani ho to Pictures page se folder kholein aur picture ko scene ka number dein, jaise <code>3.jpg</code>. Stop dabane par bani hui awaazein save rehti hain, magar MP4 agli dafa shuru se banta hai.</p>
+
+<h3 id="publish">MP4 se YouTube tak</h3>
+<ol>
+  <li>MP4 bante hi halat "video" hai, aur right card aur Approval page par intezar dikhta hai.</li>
+  <li>Approval page par poori video dekhein. Checklist ke 4 khane tick karein aur YouTube ke "AI use" sawal ka jawab chunein. Is ke baghair Yes ka button nahi aata, aur server bhi inkaar karta hai.</li>
+  <li><b>Yes:</b> <code>publish.py</code> <code>upload</code> folder banata hai (halat: approved). <b>Yeh badlo:</b> AI ek scene dobara likhta hai, phir script check aur video dobara. <b>No:</b> script aap ki wajah ke saath Content page par wapas. Kuch delete nahi hota.</li>
+  <li>Yes ke baad kuch badlein to package khud hat jata hai, taake purani video galti se upload na ho. Sirf description ya tags badlein to video dobara nahi banani, sirf Yes dobara. Title badlein to video dobara banti hai, kyunki title thumbnail par hai.</li>
+  <li>Publishing page par qadam aur Copy ke buttons hain. Upload ke baad link paste karein (halat: published). Link memory ke "Kaam ka record" mein bhi jata hai.</li>
+</ol>
+<p><b>YouTube ke rules</b> (30 December 2026 ko YouTube Help par dekhe): 15 minute se lambi video aur apna thumbnail sirf verified account par chalte hain (<code>youtube.com/verify</code>). AI se bani cheez asli lagti ho to "AI use" mein Yes zaroori hai. Script, title aur captions mein AI ki madad batana zaroori nahi.</p>
+
+<h3>JARVIS tez kaise hua</h3>
+<table>
+  <tr><th>Tabdeeli</th><th>Farq</th></tr>
+  <tr><td>Jumla jumla bolna</td><td>Pehle awaaz poore jawab (15 se 22 second) ke baad shuru hoti thi. Ab pehla jumla likhte hi, aam tor par 3 se 10 second mein.</td></tr>
+  <tr><td>Chhote jawab</td><td>Prompt 1 se 3 jumle maangta hai, aur <code>MAX_ANSWER_TOKENS</code> = 300 had hai. Is laptop par Gemma taqreeban 4 se 5 tokens per second likhta hai.</td></tr>
+  <tr><td>Engine ka cache</td><td>Purane messages 6 6 kar ke hatte hain (<code>HISTORY_STEP</code>). Shuru ka hissa wohi rehta hai, is liye engine usay dobara nahi parhta. Notes bhi isi liye naye message ke saath jaate hain, hidayat ke saath nahi.</td></tr>
+  <tr><td><code>--swa-full</code></td><td>Gemma pichli baat cheet ka sirf aakhri hissa yaad rakhta hai. Is setting se engine poora hissa rakhta hai aur usay dobara nahi parhna parta. Thori zyada RAM lagti hai.</td></tr>
+  <tr><td><code>--cache-ram</code></td><td>Engine purani baat cheet ke liye zyada se zyada 512 MB RAM le. Default 8 GB is laptop ke liye bohat zyada hai.</td></tr>
+  <tr><td><code>--cache-type-k/v q8_0</code>, <code>--ubatch-size 128</code>, <code>--no-repack</code></td><td>Engine ki RAM 5.0 GB se 3.1 GB. Is laptop par naapa gaya, speed kam nahi hui.</td></tr>
+  <tr><td>Tez Whisper</td><td><code>beam_size=1</code>: Whisper sirf apna behtareen andaza rakhta hai.</td></tr>
+</table>
+
+<h3 id="models">Llama ya Gemma?</h3>
+<p>30 December 2026 ko dono se wohi 7 sawal ek ek dafa pooche gaye. Ye chhota test hai, is liye mayaar ka sirf andaza deta hai.</p>
+<table>
+  <tr><th>Cheez</th><th>Llama 3.2 3B</th><th>Gemma 3 4B</th></tr>
+  <tr><td>Likhne ki speed</td><td>5.5 tokens per second</td><td>4.4 tokens per second</td></tr>
+  <tr><td>Pehla lafz (ausat)</td><td>3.6 second</td><td>6.6 second</td></tr>
+  <tr><td>English sawal</td><td>Roman Urdu mein jawab</td><td>English mein jawab</td></tr>
+  <tr><td>Urdu huroof wala sawal</td><td>Zubaanein mil gayin</td><td>Saaf Roman Urdu</td></tr>
+  <tr><td>Andaaz</td><td>"Tum", kai Hindi alfaaz</td><td>"Aap", zyada ba-adab</td></tr>
+</table>
+<p>Gemma behtar Urdu ki wajah se chuna gaya, halan ke thora slow hai.</p>
+
+<h2 id="files">5. Har file aur har function</h2>
+<pre>Jarvis_Personal_Assistant/
+  start_jarvis.bat        desktop icon isay chalata hai
+  make_shortcut.py        icon aur desktop shortcut banata hai
+  main.py                 terminal mein baat karna
+  server.py               web server start karna
+  requirements.txt        Python libraries ki list
+  .gitignore              files jo GitHub par nahi jatin (data, projects, models, engine)
+  app/
+    config/settings.py    settings
+    config/prompts.py     JARVIS ki personality
+    core/engine.py        AI engine start aur band karna
+    core/llm.py           AI brain
+    core/memory.py        permanent memory (database, files, privacy)
+    core/interview.py     intro interview ke 6 sawal
+    core/ai.py            AI se form (JSON) bharwana
+    core/research.py      Research Agent
+    core/content.py       Content Agent
+    core/slides.py        Pictures Agent: slides aur thumbnail
+    core/voiceover.py     video ki awaaz
+    core/movie.py         MP4 aur captions
+    core/hindi.py         Urdu script Hindi huroof aur Roman mein
+    core/words/           Urdu, Hindi aur Roman lughat (Wiktionary se)
+    core/publish.py       Publishing Agent: YouTube ka package
+    core/studio.py        video projects aur peeche chalne wala kaam
+    core/voice.py         sunna aur bolna
+    core/roman_urdu.py    Roman Urdu ko Urdu huroof mein badalna
+    core/wake.py          "Hey JARVIS" sunna
+    core/actions.py       laptop control
+    core/voiceid.py       sirf aap ki awaaz pehchanna
+    api/routes.py         web API
+    api/videos.py         video projects ki web API
+    web/index.html        dashboard aur hologram
+    web/studio.js         Research se Publishing tak ke pages ka code
+    web/slide.html        slides aur thumbnail ka design
+    web/fonts/            Urdu font
+    web/jarvis.ico        icon ki tasveer
+  tools/build_words.py    lughat banane wali script (rozana zaroorat nahi)
+  tests/
+    test_jarvis.py        automatic tests
+    test_studio.py        Research aur Content ke tests
+    test_video.py         awaaz, slides aur MP4 ke tests
+    test_publish.py       approval aur upload package ke tests
+    test_engine.py        AI engine start hone ke tests
+  docs/
+    guide.html            is PDF ka text
+    start_guide.html      Start Guide ka text
+    build_pdf.py          PDF banane wali script
+    JARVIS_Guide.pdf      ye PDF
+    JARVIS_Start_Guide.pdf  rozana istemal, commands aur files ki jagah
+  engine/                 llama.cpp program
+  models/                 AI models
+  data/                   jarvis.db (notes), history.json, voiceprint.json
+    knowledge/            aap ki files jo JARVIS parhta hai
+    backups/              jarvis.db ki rozana copies
+  projects/               har video ka alag folder
+  voice_samples/          awaaz chunne ke 4 namoone (delete kar sakte hain)
+  logs/                   engine.log aur server.log, error dhoondne ke liye
+  .venv/                  install hui libraries (is mein kuch edit na karein)</pre>
+
+<h3>app/config/settings.py (Python)</h3>
+<p>Tamam settings ek jagah. Is mein koi function nahi.</p>
+<table>
+  <tr><th>Setting</th><th>Matlab</th></tr>
+  <tr><td><code>PROJECT</code></td><td>Project folder ka rasta.</td></tr>
+  <tr><td><code>ENGINE_FILE</code></td><td>llama.cpp ka program.</td></tr>
+  <tr><td><code>MODEL_FILE</code></td><td>Kaunsa AI model use hoga. Yahan file ka naam badal kar JARVIS restart karein to model badal jata hai.</td></tr>
+  <tr><td><code>CONTEXT_SIZE</code></td><td>Model ek waqt mein kitna text parh sakta hai.</td></tr>
+  <tr><td><code>HISTORY_LIMIT</code>, <code>HISTORY_STEP</code></td><td>Model ko kam az kam 12 aur zyada se zyada 17 pichle messages dikhte hain. Purane 6 6 kar ke hatte hain, taake engine apna kaam dobara istemal kar sake.</td></tr>
+  <tr><td><code>MAX_ANSWER_TOKENS</code></td><td>Sab se lamba jawab (300 tokens, taqreeban 200 alfaaz).</td></tr>
+  <tr><td><code>TEMPERATURE</code></td><td>Jawab kitna badalta rahe (0.3). Kam = seedha aur durust, zyada = naye andaaz magar zyada ghaltiyan.</td></tr>
+  <tr><td><code>DATA_DIR</code></td><td>Memory ki files ka folder (<code>data</code>).</td></tr>
+  <tr><td><code>MAX_FACTS</code></td><td>Zyada se zyada kitne notes (5000). Is se zyada hon to sab se purana hat jata hai.</td></tr>
+  <tr><td><code>NOTES_CHARS</code>, <code>ABOUT_ME_CHARS</code></td><td>Ek sawal ke saath notes ke kitne huroof jayein: aam sawal par 1200, "mere baare mein" wale sawal par 2500. Zyada karne se jawab der se aata hai.</td></tr>
+  <tr><td><code>KNOWLEDGE_TYPES</code>, <code>FILE_NOTE_CHARS</code></td><td>Kaunsi files parhi jati hain, aur file kitne huroof (600) ke tukron mein kat-ti hai.</td></tr>
+  <tr><td><code>BACKUPS_KEPT</code></td><td>Kitne backups rehte hain (8).</td></tr>
+  <tr><td><code>INTERVIEW_MINUTES</code></td><td>Interview 10 minute chhor dein to khatam, taake baad ka message jawab na samjha jaye.</td></tr>
+  <tr><td><code>MAX_IMPORT_CHARS</code></td><td>"Tell JARVIS about you" mein ek dafa mein zyada se zyada 20000 huroof.</td></tr>
+  <tr><td><code>SAVED_MESSAGES</code></td><td>Conversation ke kitne aakhri messages save hon (60), jo restart ke baad browser mein dobara dikhte hain.</td></tr>
+  <tr><td><code>PROJECTS_DIR</code>, <code>WORDS_PER_MINUTE</code></td><td>Video projects ka folder, aur ek minute mein kitne alfaaz bole jate hain (120). Aap tez bolte hain to barha dein.</td></tr>
+  <tr><td><code>VIDEO_VOICES</code></td><td>Videos ki awaaz: Urdu script ke liye Hindi awaaz Madhur, English ke liye Andrew. Badalni ho to <code>hi-IN-SwaraNeural</code> (Hindi, aurat), <code>ur-PK-AsadNeural</code> ya <code>ur-PK-UzmaNeural</code> likhein. Naam <code>hi-</code> se shuru ho to script khud Hindi huroof mein jati hai.</td></tr>
+  <tr><td><code>VIDEO_FONT</code>, <code>VIDEO_COLOURS</code></td><td>Slides ka font aur 5 colours: background, us ka halka hissa, text, lines, aur points. Channel ke colours yahan badlein.</td></tr>
+  <tr><td><code>EDGE_FILE</code></td><td>Microsoft Edge ka rasta, jo chhup kar slides banata hai.</td></tr>
+  <tr><td><code>WHISPER_DIR</code></td><td>Whisper model ka folder.</td></tr>
+  <tr><td><code>PIPER_DIR</code></td><td>Piper awaazon ka folder.</td></tr>
+  <tr><td><code>VOICES</code></td><td>Kaunsi awaaz kab: male ya female, aur English ya Urdu. Awaaz badalni ho to yahan file ka naam badlein.</td></tr>
+  <tr><td><code>APPROVAL_SECONDS</code></td><td>JARVIS aap ke "haan" ka kitni der intezar kare (120 second). Us ke baad sawal khatam.</td></tr>
+  <tr><td><code>WAKE_DIR</code>, <code>WAKE_MODEL</code>, <code>WAKE_HELPERS</code></td><td>Wake word models ka folder aur un ke naam.</td></tr>
+  <tr><td><code>WAKE_THRESHOLD</code></td><td>0 se 1 tak. Model kitna yaqeen ho to JARVIS jage (0.5). Bina bulaye jag jaye to barha dein (jaise 0.7). Aap ki awaaz par na jage to ghata dein (jaise 0.3).</td></tr>
+  <tr><td><code>VOICEID_MODEL</code>, <code>VOICEID_THRESHOLD</code></td><td>Voice ID ka model, aur kitna milna zaroori hai (0.45). Test mein ek awaaz apne aap se 0.66 se 0.77 tak mili, doosri awaazein 0.2 ya kam. JARVIS aap ko nazar andaz kare to 0.35 kar dein.</td></tr>
+  <tr><td><code>MAX_AUDIO_BYTES</code></td><td>Browser zyada se zyada kitni lambi recording bhej sakta hai.</td></tr>
+  <tr><td><code>HOST</code></td><td><code>127.0.0.1</code> ka matlab hai ke sirf ye laptop connect ho sakta hai.</td></tr>
+  <tr><td><code>PORT</code></td><td>Browser address ka aakhri number.</td></tr>
+</table>
+{{code:app/config/settings.py}}
+
+<h3>app/config/prompts.py (Python)</h3>
+<p>Wo hidayat jo har message ke sath AI ko jati hain. JARVIS ka andaaz badalna ho to sirf ye file edit karein. Is mein koi function nahi.</p>
+{{code:app/config/prompts.py}}
+
+<h3>app/core/engine.py (Python)</h3>
+<p>llama.cpp ko JARVIS ke sath khud start karta hai aur JARVIS band hone par usay bhi band karta hai.</p>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>free_port</code></td><td>Windows se aisa port leta hai jo koi aur program use nahi kar raha.</td></tr>
+  <tr><td><code>start</code></td><td>llama.cpp ka program chalata hai. Us ke messages <code>logs\engine.log</code> mein jate hain.</td></tr>
+  <tr><td><code>running</code></td><td>Engine start karta hai, model load hone ka intezar karta hai, aur aakhir mein engine band karta hai. Engine shuru mein hi band ho jaye to ek dafa dobara chalata hai, aur wajah ka number (exit code) <code>server.log</code> mein likhta hai.</td></tr>
+  <tr><td><code>watch</code></td><td>Jab tak JARVIS khula hai, har 3 second (<code>CHECK_SECONDS</code>) mein dekhta hai ke engine chal raha hai. Band ho jaye to usi port aur password ke sath khud dobara chalata hai, aur waqt aur exit code <code>server.log</code> mein likhta hai. Engine baar baar band ho to koshishon ka waqfa barhta jata hai, zyada se zyada 60 second (<code>LONGEST_WAIT</code>). Jo kaam engine band hote waqt chal raha tha woh error deta hai, usay dobara shuru karein.</td></tr>
+  <tr><td><code>is_ready</code></td><td>Batata hai ke model load ho chuka hai ya nahi.</td></tr>
+</table>
+{{code:app/core/engine.py}}
+
+<h3>app/core/llm.py (Python)</h3>
+<p>JARVIS ka brain. Terminal aur browser dono isi ko use karte hain.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>BrainError</code></td><td>Hamara apna error, jis ka message user ko seedha dikhaya ja sakta hai.</td></tr>
+  <tr><td><code>JarvisBrain.__init__</code></td><td>Engine ka connection, memory aur <code>find_action</code> rakhta hai, aur pichli saved conversation load karta hai. Tests apna nakli <code>find_action</code> dete hain, taake koi asli program na khule.</td></tr>
+  <tr><td><code>chat</code></td><td>Tarteeb: interview, laptop, "yaad rakho", phir AI. Milte julte notes naye message ke shuru mein lagata hai, jawab tukron mein deta hai, zaroorat ho to "Kya isay yaad rakh loon?" poochta hai, phir history save karta hai.</td></tr>
+  <tr><td><code>in_urdu</code></td><td>Message Urdu ya Roman Urdu mein hai? Jawab usi zubaan mein dene ke liye.</td></tr>
+  <tr><td><code>PRIVATE_REPLY</code>, <code>HIDDEN</code></td><td>Private baat par JARVIS ka jawab, aur wo ittila jo asli message ki jagah save hoti hai.</td></tr>
+  <tr><td><code>MINE</code>, <code>HONEST</code></td><td>Aap ke baare mein sawal ("Mere behen ka naam kya hai?") pehchan kar AI ko sath hi yaad dilata hai: maloom na ho to andaza na lagao. Test mein Gemma ne aik naam khud ghar liya tha, is liye ye shamil kiya gaya.</td></tr>
+  <tr><td><code>_interview</code></td><td>Interview ka poora silsila: shuru, jawab save, "agla", "bas", aur agla sawal. Interview na chal raha ho to <code>None</code>.</td></tr>
+  <tr><td><code>stop_interview</code></td><td>Interview rokta hai. Kitne sawal ho chuke, ye database mein rehta hai.</td></tr>
+  <tr><td><code>_remember_this</code></td><td>"Yaad rakho ke ..." ko AI ke baghair foran save karta hai.</td></tr>
+  <tr><td><code>warm_up</code></td><td>JARVIS start hote hi engine ko hidayat aur pichli baat cheet ek dafa parhwata hai, taake aap ka pehla jawab jaldi aaye.</td></tr>
+  <tr><td><code>_not_known</code></td><td>"Mere behen ka naam kya hai?" jaisa sawal, aur aap ne behen ka kabhi zikr nahi kiya: AI ke baghair seedha "maloom nahi" kehta hai.</td></tr>
+  <tr><td><code>_offer</code></td><td>"Kya isay yaad rakh loon?" wala sawal banata hai. Laptop ke kaam wala hi Yes / No tareeqa istemal hota hai.</td></tr>
+  <tr><td><code>clear</code></td><td>Conversation aur intezar karta hua kaam bhula deta hai. Yaad ki hui baatein rehti hain.</td></tr>
+  <tr><td><code>_laptop</code></td><td>Laptop control ka faisla: intezar karte kaam ke liye "haan" aaya to chalata hai, "na" par rad karta hai. Naya kaam mile to sirf poochta hai. Aam sawal par <code>None</code>.</td></tr>
+  <tr><td><code>_recent</code></td><td>Model ko dikhne wale pichle messages. Shuru ki jagah sirf har 6 messages par aage badhti hai.</td></tr>
+  <tr><td><code>_remember</code></td><td>Sawal aur jawab history mein jorta aur file mein save karta hai. Notes history mein save nahi hote, sirf aap ka asli message.</td></tr>
+  <tr><td><code>_ask</code></td><td>Engine se asal baat karta hai aur us ke jawab mein se text nikalta hai. Shuru ka <code>_</code> batata hai ke ye function sirf isi class ke andar use hota hai.</td></tr>
+</table>
+{{code:app/core/llm.py}}
+
+<h3>app/core/memory.py (Python)</h3>
+<p>JARVIS ki permanent memory. Notes SQLite database <code>data\jarvis.db</code> mein hain, jis ki teen tables hain: <code>memories</code> (notes, khana, date, aur kis file se aaya), <code>files</code> (parhi hui knowledge files) aur <code>state</code> (interview kahan tak pohancha). Aakhri conversation <code>data\history.json</code> mein hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>CATEGORIES</code>, <code>LABELS</code></td><td>4 khanon ke naam: page ke liye, aur AI model ke liye.</td></tr>
+  <tr><td><code>REMEMBER</code>, <code>ABOUT_YOU</code>, <code>ASKING</code></td><td>Regex patterns: "yaad rakho", apne baare mein jumle, aur sawal (sawal kabhi note nahi bante).</td></tr>
+  <tr><td><code>PRIVATE</code>, <code>CHANNEL</code></td><td>Private cheezon ke patterns (12 ya zyada hindse bhi; phone number 11 ka hai, is liye chalta hai), aur channel wale alfaaz.</td></tr>
+  <tr><td><code>WORD</code>, <code>COMMON</code>, <code>ABOUT_ME</code></td><td>Alfaaz dhoondne ka pattern, aam alfaaz jo kuch nahi batate, aur "mere baare mein" jaise sawal.</td></tr>
+  <tr><td><code>PrivateError</code></td><td>Error jab note mein password, bank detail ya ID number ho.</td></tr>
+  <tr><td><code>split_notes</code></td><td>Lamba text lines aur jumlon par kaat kar chhote notes banata hai.</td></tr>
+  <tr><td><code>fact_to_remember</code></td><td>"Yaad rakho ke ..." mein se wo baat nikalta hai jo yaad rakhni hai.</td></tr>
+  <tr><td><code>worth_remembering</code></td><td>Aap ke baare mein jumla ho to wapas deta hai, taake JARVIS yaad rakhne ka pooche.</td></tr>
+  <tr><td><code>is_private</code>, <code>guess_category</code></td><td>Private hai ya nahi, aur note kis khane mein jaye.</td></tr>
+  <tr><td><code>MY</code>, <code>FACT</code>, <code>PEOPLE</code>, <code>ME</code></td><td>Rishte, paltu janwar, naam, umar aur birthday ke alfaaz, teeno shaklon mein: English, Roman Urdu, Urdu.</td></tr>
+  <tr><td><code>CHANNEL_NAME</code>, <code>ADVICE</code></td><td>Channel ke naam ka sawal, aur mashwara maangne wale alfaaz ("kya rakhoon"), jin par AI ko jawab dene diya jata hai.</td></tr>
+  <tr><td><code>is_unknown_fact</code></td><td>Batata hai ke zaati sawal ka jawab notes aur baat cheet mein hai hi nahi. AI aise mein naam ghar leta tha.</td></tr>
+  <tr><td><code>asks_own_fact</code></td><td>Sawal aap ke apne naam, umar ya birthday ka hai?</td></tr>
+  <tr><td><code>stem</code>, <code>words_of</code></td><td>Lafz ki chhoti shakal ("goals" se "goal" bhi mile), aur text ke kaam ke alfaaz.</td></tr>
+  <tr><td><code>read_file</code></td><td>txt, md, pdf ya docx ka text. Word file asal mein zip hoti hai, text us ke <code>word/document.xml</code> mein hota hai.</td></tr>
+  <tr><td><code>Memory.__init__</code></td><td>Database kholta hai, tables banata hai, aur purani <code>facts.json</code> andar le aata hai.</td></tr>
+  <tr><td><code>facts</code></td><td>Aap ke saare notes. <code>@property</code> hai, is liye brackets ke baghair likhte hain. Files ke notes is mein nahi.</td></tr>
+  <tr><td><code>add_fact</code>, <code>change_fact</code>, <code>remove_fact</code></td><td>Ek note save, badalna aur bhulana. Wohi note do dafa save nahi hota.</td></tr>
+  <tr><td><code>add_notes</code></td><td>Lamba text save karta hai. Batata hai kitne naye bane aur kitne private hone ki wajah se chhore gaye.</td></tr>
+  <tr><td><code>read_knowledge</code>, <code>knowledge_files</code></td><td>Folder ki sirf nayi ya badli hui files parhta hai aur hatai hui files bhulata hai; aur parhi hui files ki list.</td></tr>
+  <tr><td><code>notes_for</code></td><td>Sawal ke liye notes. Jo lafz kam notes mein ho us ka wazan zyada hota hai, search engine ki tarah.</td></tr>
+  <tr><td><code>_fit</code></td><td>Huroof ki had tak notes chunta hai.</td></tr>
+  <tr><td><code>get_state</code>, <code>set_state</code></td><td>Chhoti values, jaise interview ka sawal number.</td></tr>
+  <tr><td><code>backup</code></td><td>Din mein ek copy, purani hata kar sirf 8 rakhta hai.</td></tr>
+  <tr><td><code>load_history</code>, <code>save_history</code></td><td>Conversation parhna aur aakhri 60 messages save karna.</td></tr>
+  <tr><td><code>_changed</code></td><td>Tabdeeli pakki karta hai (commit) aur search list naye sire se banwata hai.</td></tr>
+  <tr><td><code>_move_old_facts</code></td><td>Version 0.7 ki <code>facts.json</code> ek dafa database mein laata hai. Purani file <code>facts.json.moved</code> ban jati hai.</td></tr>
+  <tr><td><code>_load</code>, <code>_save</code></td><td>JSON file parhna aur hifazat se likhna: pehle <code>.tmp</code>, phir asli ki jagah.</td></tr>
+</table>
+<p><code>self.lock</code> is liye hai ke browser aur brain ek hi waqt mein database na chherein.</p>
+{{code:app/core/memory.py}}
+
+<h3>app/core/interview.py (Python)</h3>
+<p>Interview ke sawal aur alfaaz. Silsila <code>llm.py</code> ka <code>_interview</code> chalata hai. Sawal badalna ho to <code>QUESTIONS</code> edit karein.</p>
+<table>
+  <tr><th>Function ya cheez</th><th>Kaam</th></tr>
+  <tr><td><code>QUESTIONS</code></td><td>6 sawal, har ek ka khana aur chhota naam jo jawab ke saath save hota hai.</td></tr>
+  <tr><td><code>START</code>, <code>SKIP</code>, <code>STOP</code></td><td>Shuru, agla aur bas ke patterns, Urdu huroof mein bhi.</td></tr>
+  <tr><td><code>plain</code></td><td>Message ko chhote huroof mein, nishanon aur "jarvis" ke baghair.</td></tr>
+  <tr><td><code>wants_interview</code>, <code>is_skip</code>, <code>is_stop</code></td><td>Aap ne interview maanga, sawal chhora, ya roka?</td></tr>
+  <tr><td><code>question</code></td><td>Sawal ka text, jaise "Sawal 2 / 6: ...".</td></tr>
+</table>
+{{code:app/core/interview.py}}
+
+<h3>app/core/ai.py (Python)</h3>
+<p>AI se aam text ke bajaye bhara hua form (JSON) leta hai. Engine model ko sirf form ke mutabiq likhne deta hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>AgentError</code></td><td>Agent ka error, jis ka message aap ko dikhaya ja sakta hai.</td></tr>
+  <tr><td><code>text</code>, <code>text_list</code>, <code>form</code></td><td>Form ki shakal batana: text (huroof ki had ke saath), texts ki list, aur khane. Had ke baghair model kabhi kabhi rukta hi nahi tha.</td></tr>
+  <tr><td><code>english</code>, <code>speech</code></td><td>Pakki shart: title sirf English mein; bolne wali line Urdu harf se shuru, aur sirf Urdu, English aur aam nishan (code ke nishan mana).</td></tr>
+  <tr><td><code>whole_sentences</code></td><td>Lambai ki had par kata hua aakhri jumla hata deta hai.</td></tr>
+  <tr><td><code>WRITE_IN</code></td><td>Har zubaan mein kaise likhna hai, misaal ke saath. Is ke baghair Gemma English mein likh deta tha.</td></tr>
+  <tr><td><code>ask_json</code></td><td>Sawal poochta hai. Jawab beech mein kat jaye to ek dafa dobara.</td></tr>
+</table>
+{{code:app/core/ai.py}}
+
+<h3>app/core/research.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>HEADERS</code>, <code>WIKIPEDIA</code>, <code>SUGGESTIONS</code>, <code>STACK_OVERFLOW</code></td><td>Websites ke addresses. Koi API key nahi chahiye.</td></tr>
+  <tr><td><code>SENTENCE</code>, <code>PLAN_SHAPE</code></td><td>Jumle kahan khatam hote hain, aur AI ka pehla form.</td></tr>
+  <tr><td><code>fetch</code></td><td>Website se data. Do dafa koshish, phir <code>None</code>, taake ek kharab website se research na ruke.</td></tr>
+  <tr><td><code>wikipedia</code>, <code>people_search</code>, <code>people_ask</code></td><td>Articles, YouTube ki suggestions, aur Stack Overflow ke sawal (sirf programming).</td></tr>
+  <tr><td><code>facts_from</code></td><td>Har article ke pehle jumle lafz ba lafz, link ke saath.</td></tr>
+  <tr><td><code>research</code></td><td>Poori research. Topic se na milne wale articles hata deta hai.</td></tr>
+</table>
+{{code:app/core/research.py}}
+
+<h3>app/core/content.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>GOALS</code>, <code>SHORT</code></td><td>Har qisam ke scene ka maqsad aur alfaaz ki tadaad. Script ka andaaz yahan badlein.</td></tr>
+  <tr><td><code>SUBSCRIBE</code>, <code>with_subscribe</code></td><td>Subscribe wale scene aur ending mein AI subscribe kehna bhool jaye to ek line jor deta hai.</td></tr>
+  <tr><td><code>tidy_screen</code></td><td>AI ek hi cheez dohrane lage to wahan se text kaat deta hai.</td></tr>
+  <tr><td><code>plan_scenes</code></td><td>Lambai ke hisab se scenes. Subscribe hamesha kuch sikhane ke baad.</td></tr>
+  <tr><td><code>instructions</code></td><td>Har scene ke liye ek jaisi hidayat, facts samet.</td></tr>
+  <tr><td><code>outline</code></td><td>Samjhane wale hisson ke naam. 15 minute ya lambi video mein pehle chapters, phir har chapter ke hisse (<code>PARTS_IN_CHAPTER</code>), taake baat dohrayi na jaye. Har chapter ke baad chhoti practice aati hai.</td></tr>
+  <tr><td><code>write_scene</code></td><td>Ek scene. Aap ki khwahish ("chhota karo") bhi leta hai.</td></tr>
+  <tr><td><code>screen_fields</code>, <code>screen_text</code></td><td>Slide ka form (2 ya 3 points, aur programming ho to code), aur us se "Screen par" ka text.</td></tr>
+  <tr><td><code>write_slide</code></td><td>Purani script ke scene ki slide, jo phase 5 se pehle likhi gayi thi.</td></tr>
+  <tr><td><code>translate</code></td><td>English subtitles: har jumle ka ek English jumla, 6 6 kar ke.</td></tr>
+  <tr><td><code>write_upload</code>, <code>tidy_upload</code></td><td>Title, description, tags, comment; aur YouTube ki hadein (title 100, tags 500 huroof).</td></tr>
+</table>
+{{code:app/core/content.py}}
+
+<h3>app/core/slides.py (Python)</h3>
+<p>Pictures Agent. Design <code>slide.html</code> mein hai, ye file us mein text bhar kar tasveer leti hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>PICTURES</code>, <code>CODE_MARK</code>, <code>HEADINGS</code></td><td>Picture ki qismein, "CODE:" ka nishan (is ke neeche sab kuch code hai), aur scenes ki headings Urdu aur English mein.</td></tr>
+  <tr><td><code>read_screen</code>, <code>write_screen</code></td><td>"Screen par" ke text ko points aur code mein baantna, aur wapas jorna.</td></tr>
+  <tr><td><code>own_picture</code></td><td>Aap ki apni picture: <code>pictures\3.jpg</code> scene 3 mein.</td></tr>
+  <tr><td><code>slide_for</code></td><td>Ek scene ki slide mein kya kya hoga.</td></tr>
+  <tr><td><code>Camera</code></td><td>Chhupa hua Edge. <code>with</code> ke saath chalta hai, is liye hamesha band hota hai.</td></tr>
+  <tr><td><code>__enter__</code>, <code>__exit__</code></td><td>Edge kholna aur <code>slide.html</code> dikhana; aakhir mein band karna.</td></tr>
+  <tr><td><code>_address</code>, <code>_ask</code>, <code>_run</code></td><td>Edge ka address dhoondna, usay command bhejna, aur page par JavaScript chalana.</td></tr>
+  <tr><td><code>take</code></td><td>Ek slide bana kar JPEG tasveer deta hai.</td></tr>
+</table>
+{{code:app/core/slides.py}}
+
+<h3>app/core/hindi.py (Python)</h3>
+<p>Bol chaal ki Hindi aur Urdu ek hi zubaan hai, sirf huroof alag hain. Is file mein tarjuma nahi hota: "کرتا" se "करता" aur "karta" banta hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>WORDS</code></td><td>Aap ki apni list, jo lughat se pehle dekhi jati hai: Urdu = Hindi = Roman. Koi lafz ghalat bola jaye to yahan ek line likhein. English lafz (loop, code) English hi rehte hain.</td></tr>
+  <tr><td><code>LIST</code>, <code>known</code>, <code>_own</code></td><td>Lughat ki file, aur dono lists ko ek dafa parhna.</td></tr>
+  <tr><td><code>bare</code></td><td>Zer, zabar aur Arabi huroof hata kar lafz ki ek hi shakal.</td></tr>
+  <tr><td><code>split_words</code>, <code>unknown_words</code></td><td>Lafzon mein kaatna, aur wo lafz jo kisi list mein nahi.</td></tr>
+  <tr><td><code>DONE</code>, <code>_context</code></td><td>Ek jaise likhe jane wale lafz: "کیا" kya ya kiya, "میں" main ya mein.</td></tr>
+  <tr><td><code>convert</code>, <code>look_up</code></td><td>Poora text teen shaklon mein: Urdu, Hindi, Roman. Teenon mein lafzon ki ginti barabar rehti hai, is liye har subtitle sahi waqt par aata hai.</td></tr>
+</table>
+{{code:app/core/hindi.py}}
+
+<h3>tools/build_words.py (Python)</h3>
+<p>Wiktionary (free, CC BY-SA) ki Urdu file se <code>urdu_words.tsv</code> banata hai. Wahan har lafz ka talaffuz gardaan samet likha hai; pakke qaide us se Hindi aur Roman banate hain. JARVIS chalane ke liye iski zaroorat nahi.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>tidy</code>, <code>split_sound</code></td><td>Talaffuz ki ek shakal, aur us ki alag alag awaazein.</td></tr>
+  <tr><td><code>hindi</code>, <code>roman</code></td><td>Awaazon se Hindi aur Roman likhai.</td></tr>
+  <tr><td><code>MISSING</code>, <code>verb_forms</code>, <code>noun_forms</code></td><td>Aam lafz jo Wiktionary mein nahi ya ghalat hain, aur fail aur ism ki gardaan (chalna: chalta, chale, chalein).</td></tr>
+  <tr><td><code>bare</code>, <code>build</code>, <code>keep</code></td><td>Lafz saaf karna, poori lughat banana, aur do shaklon mein se behtar chunna.</td></tr>
+</table>
+{{code:tools/build_words.py}}
+
+<h3>app/core/voiceover.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>PIPER</code>, <code>TRIES</code>, <code>WAIT</code></td><td>Baghair internet wali awaaz ka naam; Microsoft ko 3 dafa koshish, beech mein 2 second.</td></tr>
+  <tr><td><code>NoInternetVoice</code></td><td>Error jab Microsoft ki awaaz na mile.</td></tr>
+  <tr><td><code>sound_name</code></td><td>File ka naam alfaaz aur awaaz se banta hai. Alfaaz badlein to naam badalta hai, is liye purani awaaz galti se nahi lagti.</td></tr>
+  <tr><td><code>speak_online</code></td><td>Microsoft ki awaaz (MP3), aur har jumle ka waqt captions ke liye.</td></tr>
+  <tr><td><code>speak_offline</code>, <code>mouths</code></td><td>Piper ki awaaz (WAV), jumla jumla; aur load ho chuki awaazein.</td></tr>
+  <tr><td><code>record</code></td><td>Saare scenes ki awaaz. Ek video mein do awaazein kabhi nahi miltin: Piper sirf tab bolta hai jab Microsoft ek scene bhi na bana saka.</td></tr>
+  <tr><td><code>online</code></td><td><code>record</code> ke andar: ek scene, 3 koshishon ke saath.</td></tr>
+  <tr><td><code>save</code></td><td>Pehle waqt, phir awaaz save karta hai, taake crash ke baad bhi file mukammal ho.</td></tr>
+</table>
+{{code:app/core/voiceover.py}}
+
+<h3>app/core/movie.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>FPS</code>, <code>RATE</code>, <code>FADE</code>, <code>BEFORE</code>, <code>AFTER</code>, <code>SILENT_SCENE</code>, <code>CAPTION_WORDS</code></td><td>25 tasveerein aur 48000 awaaz ke numbers har second; slide badalne ka narm asar; scene ke aage peeche khamoshi; khamosh scene ki lambai; ek caption mein 9 alfaaz.</td></tr>
+  <tr><td><code>captions</code></td><td>Awaaz ke saath chalne wali chhoti lines.</td></tr>
+  <tr><td><code>word_times</code>, <code>sentences</code>, <code>translated_captions</code></td><td>Har lafz kab bola gaya, jumle kahan khatam hote hain, aur English subtitles ka waqt.</td></tr>
+  <tr><td><code>clock</code>, <code>subtitles</code></td><td>Waqt ka format, aur <code>captions.srt</code> ka text.</td></tr>
+  <tr><td><code>read_sound</code></td><td>MP3 ya WAV ko numbers mein kholta hai.</td></tr>
+  <tr><td><code>Movie</code></td><td>MP4 likhne wali class. <code>add</code> ek scene jorta hai, <code>_show</code> ek tasveer ko us ke waqt tak dikhata hai, <code>__enter__</code> aur <code>__exit__</code> file kholte aur mukammal karte hain.</td></tr>
+</table>
+{{code:app/core/movie.py}}
+
+<h3>app/core/publish.py (Python)</h3>
+<p>Publishing Agent. Ye YouTube se kabhi connect nahi hota, sirf folder tayyar karta hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>PACKAGE</code>, <code>ENGLISH</code>, <code>package</code>, <code>TEXT</code>, <code>UNVERIFIED_SECONDS</code>, <code>VIDEO_LINK</code></td><td>Package ki files, 15 minute ki had, aur YouTube link ki shakal.</td></tr>
+  <tr><td><code>youtube_link</code></td><td>Kisi bhi shakal ka YouTube link chhota karta hai. Doosri websites ke link nahi leta.</td></tr>
+  <tr><td><code>steps</code></td><td>YouTube Studio ke qadam, is video ke mutabiq.</td></tr>
+  <tr><td><code>make_package</code>, <code>copy_file</code></td><td><code>upload</code> folder banana. Video dobara copy nahi hoti (hard link), is liye extra jagah nahi leti.</td></tr>
+  <tr><td><code>remove_package</code></td><td>Package hatana jab kuch badal jaye.</td></tr>
+</table>
+{{code:app/core/publish.py}}
+
+<h3>app/core/studio.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>LANGUAGES</code>, <code>LENGTHS</code>, <code>FILES</code>, <code>MADE</code>, <code>AFTER_CHECK</code></td><td>Zubaanein, lambaiyan (1 se 40 minute; na batayein to <code>USUAL_LENGTH</code>, 15 minute), aur wo files jo JARVIS project folder mein likhta hai.</td></tr>
+  <tr><td><code>MINUTES</code>, <code>VIDEO_REQUESTS</code>, <code>find_request</code></td><td>"... par 5 minute ki video banao" pehchanna: topic aur lambai nikalna.</td></tr>
+  <tr><td><code>folder_name</code>, <code>WINDOWS_NAMES</code></td><td>Topic se mehfooz folder ka naam. "C++ Loops!" se "cpp-loops".</td></tr>
+  <tr><td><code>keep_awake</code></td><td>Agents ke kaam ke dauran laptop khud se sleep mein nahi jata. Lid band karne se phir bhi sota hai.</td></tr>
+  <tr><td><code>UnknownVideo</code></td><td>Error jab aisa project na ho.</td></tr>
+  <tr><td><code>Studio.__init__</code></td><td>Database mein <code>videos</code>, <code>sounds</code> aur <code>approvals</code> (aap ke Yes, No aur comments) tables banata hai.</td></tr>
+  <tr><td><code>videos</code>, <code>video</code>, <code>create</code>, <code>remove</code></td><td>Projects ki list, ek project, naya, aur delete. Delete par folder mein aap ki apni files rehti hain.</td></tr>
+  <tr><td><code>edit</code>, <code>approve</code></td><td>Aap ki tabdeeliyan save, aur "Script theek hai".</td></tr>
+  <tr><td><code>start_research</code>, <code>start_script</code>, <code>start_scene</code>, <code>start_video</code>, <code>stop</code></td><td>Kaam shuru karna aur rokna. Video sirf manzoor script se. Stop maujooda qadam ke baad hota hai.</td></tr>
+  <tr><td><code>request</code></td><td>Chat se video ki farmaish: pehle ijazat, phir research.</td></tr>
+  <tr><td><code>_start</code>, <code>_step</code>, <code>_not_while_working</code></td><td>Alag thread mein kaam, progress batana, aur ek waqt mein sirf ek kaam.</td></tr>
+  <tr><td><code>_about_channel</code></td><td>"Mera channel" ke notes, taake script channel jaisi ho. Ye sirf laptop wale AI ko jate hain.</td></tr>
+  <tr><td><code>_research</code>, <code>_script</code>, <code>_scene_again</code></td><td>Asal kaam: research, script (jahan ruka wahin se), ek scene dobara.</td></tr>
+  <tr><td><code>_video</code></td><td>Awaaz, slides, MP4, thumbnail aur captions, tarteeb se.</td></tr>
+  <tr><td><code>_shots</code></td><td>Ek scene ki tasveerein: har caption par nayi, aur points ek ek kar ke.</td></tr>
+  <tr><td><code>decide</code></td><td>Doosra check: yes, no ya change, aur us ka record.</td></tr>
+  <tr><td><code>published</code>, <code>_work_note</code></td><td>YouTube ka link save karna, aur memory mein note. Khali link dono wapas leta hai.</td></tr>
+  <tr><td><code>_go_back</code>, <code>_not_published</code></td><td>Halat peeche karna aur package hatana; aur YouTube par lagi video ko badalne se rokna.</td></tr>
+  <tr><td><code>_learned</code>, <code>_learn</code>, <code>_roman</code>, <code>_romanize</code>, <code>_with_roman</code></td><td>Scene ka Roman version, aur jo lafz lughat mein nahi un ke hijje AI se seekhna. <code>_prepare_speech</code> video se pehle ye kaam aur English tarjuma karta hai.</td></tr>
+  <tr><td><code>_save</code></td><td>Project database mein, phir files.</td></tr>
+  <tr><td><code>research_text</code>, <code>script_text</code>, <code>upload_text</code></td><td>Parhne wali files ka text.</td></tr>
+</table>
+{{code:app/core/studio.py}}
+
+<h3>app/core/voice.py (Python)</h3>
+<p>JARVIS ke kaan aur zubaan. Whisper sunta hai aur Piper bolta hai. Ye bari libraries functions ke andar import hoti hain, is liye tests aur terminal inhein kabhi load nahi karte.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>VoiceError</code></td><td>Awaaz samajh na aaye ya ban na sake to ye error aata hai. Is ka message user ko dikhaya ja sakta hai.</td></tr>
+  <tr><td><code>prepare_speech</code></td><td>Awaaz ki zubaan aur parhne wala text chunta hai. Zubaan poore jawab (<code>context</code>) se tay hoti hai, kyun ke JARVIS ek ek jumla bolta hai aur chhota jumla ("Ji haan.") apni zubaan nahi batata. Urdu huroof hon to Urdu awaaz. Roman Urdu ho to pehle Urdu huroof mein badal kar Urdu awaaz. Warna English awaaz.</td></tr>
+  <tr><td><code>clean_for_speech</code></td><td><code>*</code>, <code>#</code> jaise nishan hatata hai, taake awaaz unhein parh kar na sunaye.</td></tr>
+  <tr><td><code>choose_language</code></td><td>English ya Urdu chunta hai. Whisper aksar Urdu ko Hindi samajhta hai, is liye Hindi ko Urdu mein gina jata hai.</td></tr>
+  <tr><td><code>Voice.__init__</code></td><td>Check karta hai ke model files maujood hain, phir Whisper load karta hai.</td></tr>
+  <tr><td><code>decode</code></td><td>Browser ki recording kholta hai: 16000 numbers per second.</td></tr>
+  <tr><td><code>listen</code></td><td>Khuli hui recording ki zubaan pehchanta hai aur text likhta hai. <code>vad_filter</code> khamoshi chhor deta hai, <code>beam_size=1</code> tez rakhta hai.</td></tr>
+  <tr><td><code>speak</code></td><td>Text se male ya female awaaz ki WAV file banata hai.</td></tr>
+  <tr><td><code>_mouth</code></td><td>Har Piper awaaz pehli dafa bolne par load hoti hai aur phir yaad rehti hai.</td></tr>
+</table>
+<p><code>self.lock</code> ek waqt mein sirf ek kaam hone deta hai, taake RAM kam lage.</p>
+{{code:app/core/voice.py}}
+
+<h3>app/core/roman_urdu.py (Python)</h3>
+<p>Urdu awaaz English huroof ko English lehje mein parhti hai. Is liye Roman Urdu jawab ko bolne se pehle Urdu huroof mein likha jata hai. Sirf dictionary ke alfaaz badalte hain. Baqi alfaaz (English words, naam) waise hi rehte hain.</p>
+<table>
+  <tr><th>Cheez ya function</th><th>Kaam</th></tr>
+  <tr><td><code>WORDS</code> / <code>DICTIONARY</code></td><td>Roman Urdu alfaaz aur un ki Urdu likhai. Naya lafz add karna ho to <code>WORDS</code> mein ek line likhein: Roman spellings, phir <code>=</code>, phir Urdu.</td></tr>
+  <tr><td><code>ALSO_ENGLISH</code></td><td>Aise alfaaz jo English mein bhi hain (main, is, to). Ye sabit nahi karte ke text Roman Urdu hai.</td></tr>
+  <tr><td><code>is_roman_urdu</code></td><td>Kam az kam 2 alfaaz, aur saare alfaaz ka chautha hissa, pakka Roman Urdu hon to <code>True</code>.</td></tr>
+  <tr><td><code>to_urdu_letters</code></td><td>Jaane pehchane alfaaz Urdu huroof mein likhta hai aur <code>?</code> <code>,</code> <code>.</code> ko Urdu nishan <code>؟ ، ۔</code> mein badalta hai.</td></tr>
+</table>
+<p>Ye file bohat lambi hai (zyada tar dictionary), is liye is ka poora code PDF mein nahi diya gaya. Code VS Code mein dekhein.</p>
+
+<h3 id="laptop">app/core/actions.py (Python)</h3>
+<p>Laptop control. Sirf yahan likhe hue kaam hi kabhi chal sakte hain. JARVIS khud se koi command nahi banata, is liye wo galti se kuch delete ya install nahi kar sakta.</p>
+<table>
+  <tr><th>Kya kahein (misaal)</th><th>Kya hoga</th></tr>
+  <tr><td>"notepad kholo", "open calculator", "نوٹ پیڈ کھولو"</td><td>Program: Notepad, Calculator, Paint, Chrome, Edge, VS Code, File Explorer, Settings, Task Manager, Camera</td></tr>
+  <tr><td>"downloads folder kholo", "open documents"</td><td>Folder: Downloads, Documents, Desktop, Pictures, Music, Videos</td></tr>
+  <tr><td>"youtube kholo", "google.com khol do"</td><td>Website: YouTube, Google, Gmail, GitHub, WhatsApp Web, Facebook, LinkedIn, ya koi bhi address</td></tr>
+  <tr><td>"youtube par lofi search karo", "search for laptops"</td><td>Google ya YouTube par search</td></tr>
+  <tr><td>"awaaz barha do", "volume kam karo", "volume band karo"</td><td>Awaaz 10% zyada, 10% kam, ya mute/unmute</td></tr>
+  <tr><td>"screen lock kar do", "lock the laptop"</td><td>Laptop lock (Windows+L jaisa)</td></tr>
+</table>
+<table>
+  <tr><th>Cheez ya function</th><th>Kaam</th></tr>
+  <tr><td><code>Action</code></td><td>Ek kaam: us ka sawal, kamyabi, inkaar aur nakami ke jumle, aur <code>run</code> function. <code>run</code> <code>None</code> ho to JARVIS sirf batata hai ke ye nahi kar sakta.</td></tr>
+  <tr><td><code>APPS</code>, <code>FOLDERS</code>, <code>WEBSITES</code></td><td>Kholne wali cheezon ki list: bolne wale naam, dikhne wala naam, aur Windows kya khole. Naya program add karna ho to yahan ek line likhein.</td></tr>
+  <tr><td><code>_vscode</code></td><td>VS Code ka rasta dhoondta hai.</td></tr>
+  <tr><td><code>_start</code></td><td>Windows ke <code>os.startfile</code> se program, folder ya Settings kholne wala function banata hai.</td></tr>
+  <tr><td><code>_browse</code></td><td>Default browser mein address kholne wala function banata hai.</td></tr>
+  <tr><td><code>_press</code></td><td>Keyboard ki volume keys dabane wala function banata hai (Python ka <code>ctypes</code> Windows ko seedha batata hai).</td></tr>
+  <tr><td><code>_lock</code></td><td>Laptop lock karta hai.</td></tr>
+  <tr><td><code>clean</code></td><td>Message ko chhote huroof mein, baghair nishanon ke, aur "please", "zara", "jarvis" jaise alfaaz ke baghair karta hai.</td></tr>
+  <tr><td><code>_find</code>, <code>_say</code>, <code>_action</code></td><td>List mein naam dhoondna, aur command ki zubaan (English ya Roman Urdu) mein jumle banana.</td></tr>
+  <tr><td><code>find_action</code></td><td>Asal faisla. Lambe message (12 alfaaz se zyada) aur sawal ("how", "kaise") kabhi kaam nahi samjhe jaate. Phir lock, awaaz, kholna aur search ke patterns check hote hain.</td></tr>
+  <tr><td><code>yes_or_no</code></td><td>"haan", "yes", "ہاں", "theek hai" par <code>True</code>. "nahi", "no", "mat karo" par <code>False</code>. Baqi sab par <code>None</code>.</td></tr>
+</table>
+{{code:app/core/actions.py}}
+
+<h3>app/core/wake.py (Python)</h3>
+<p>"Hey JARVIS" sunne wala hissa. Har browser tab ko apna alag listener milta hai, kyun ke har listener pichle chand second ki apni awaaz yaad rakhta hai.</p>
+<table>
+  <tr><th>Cheez ya function</th><th>Kaam</th></tr>
+  <tr><td><code>FRAME</code></td><td>1280 samples, yani 80 ms ki awaaz. Model ek waqt mein itna hi parhta hai.</td></tr>
+  <tr><td><code>QUIET_FRAMES</code></td><td>Jagne ke baad agle 25 frames (2 second) nazar andaz, taake ek "Hey JARVIS" do dafa na jagaye.</td></tr>
+  <tr><td><code>check_wake_files</code></td><td>Server start hote hi check karta hai ke teeno model files maujood hain.</td></tr>
+  <tr><td><code>WakeWord.__init__</code></td><td>openWakeWord model load karta hai (taqreeban 0.2 second). Tests apna nakli model de sakte hain.</td></tr>
+  <tr><td><code>hear</code></td><td>Awaaz ka naya tukra pichle bache hue hisse ke saath jorta hai, har poora frame model ko deta hai, aur "Hey JARVIS" mile to <code>True</code>.</td></tr>
+</table>
+{{code:app/core/wake.py}}
+
+<h3>app/core/voiceid.py (Python)</h3>
+<p>Sirf aap ki awaaz par kaam. Speaker model recording ko 256 numbers (voiceprint) mein badalta hai jo awaaz ke andaaz ko batate hain, alfaaz ko nahi. Aap ki 5 recordings ka ausat (average) save hota hai, aur har nayi awaaz us se milayi jati hai. Ye taala nahi hai: bohat milti julti awaaz ya aap ki recording kabhi pass ho sakti hai.</p>
+<table>
+  <tr><th>Cheez ya function</th><th>Kaam</th></tr>
+  <tr><td><code>LEARN_SECONDS</code>, <code>CHECK_SECONDS</code></td><td>Sikhne ke liye kam az kam 1 second bolna, check ke liye 0.4 second ("Hey JARVIS" akela aadha second hota hai).</td></tr>
+  <tr><td><code>only_speech</code></td><td>20 ms ke tukron mein se sirf oonche (bolne wale) rakhta hai, khamoshi aur shor hata deta hai.</td></tr>
+  <tr><td><code>similarity</code></td><td>Do voiceprints kitne milte hain: 1 = bilkul, 0 = bilkul nahi (cosine similarity).</td></tr>
+  <tr><td><code>VoiceID.__init__</code></td><td>Model load karta hai aur <code>data\voiceprint.json</code> parhta hai. Tests apna nakli model dete hain.</td></tr>
+  <tr><td><code>samples</code></td><td>Kitni recordings yaad hain. 0 = JARVIS sab ki sunta hai.</td></tr>
+  <tr><td><code>voiceprint</code></td><td>Ek recording ka voiceprint. Bolna bohat kam ho to <code>VoiceError</code>.</td></tr>
+  <tr><td><code>learn</code></td><td>Ek recording se seekhta hai. <code>first=True</code> pehle sab bhula deta hai.</td></tr>
+  <tr><td><code>forget</code></td><td>Aap ki awaaz bhula deta hai.</td></tr>
+  <tr><td><code>is_owner</code></td><td>Kya ye aap ki awaaz hai? Awaaz sikhai na gayi ho to hamesha haan. Khamoshi kabhi aap nahi.</td></tr>
+  <tr><td><code>_save</code></td><td>Voiceprints ko pehle <code>.tmp</code> file mein, phir asli file mein likhta hai.</td></tr>
+</table>
+{{code:app/core/voiceid.py}}
+
+<h3>start_jarvis.bat (Windows batch)</h3>
+<p>Desktop icon yahi chalata hai. Pehle dekhta hai ke JARVIS pehle se chal raha hai ya nahi: chal raha ho to sirf page kholta hai. Warna <code>pythonw.exe</code> se server chalata hai (pythonw ki koi kali window nahi hoti), aur 3 minute tak page ke jawab ka intezar karta hai. Na chale to batata hai ke wajah <code>logs\server.log</code> mein hai.</p>
+{{code:start_jarvis.bat}}
+
+<h3>make_shortcut.py (Python)</h3>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>draw_icon</code></td><td>Pillow se icon banata hai: chamakta core aur teen rings, PDF ke cover jaisa. 16 se 256 pixel tak har size.</td></tr>
+  <tr><td><code>make_shortcut</code></td><td>Windows ke <code>WScript.Shell</code> se desktop par <code>JARVIS.lnk</code> banata hai jo <code>start_jarvis.bat</code> chalata hai.</td></tr>
+</table>
+{{code:make_shortcut.py}}
+
+<h3>main.py (Python)</h3>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>talk</code></td><td>Bar bar aap ka message leta hai aur jawab print karta hai, jab tak aap <code>/exit</code> na likhein. <code>/clear</code> aur <code>/memory</code> commands bhi yahi sambhalta hai.</td></tr>
+  <tr><td><code>main</code></td><td>AI engine start karta hai, memory ke saath brain banata hai, phir <code>talk</code> chalata hai.</td></tr>
+</table>
+{{code:main.py}}
+
+<h3>server.py (Python)</h3>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>main</code></td><td>Icon se chala ho (koi window nahi) to messages <code>logs\server.log</code> mein likhta hai. Phir wake word files check, voice models, voice ID, AI engine aur web server start. Memory ka backup banata hai, aur knowledge files alag thread mein parhta hai taake start slow na ho. <code>--open</code> par 1.5 second baad browser kholta hai.</td></tr>
+  <tr><td><code>shut_down</code></td><td>"Shut down" button ka kaam: server ko rukne ka kehta hai, phir engine bhi band hota hai.</td></tr>
+</table>
+{{code:server.py}}
+
+<h3>app/api/routes.py (Python)</h3>
+<p>Browser aur brain ke darmiyan ka rasta. Baad mein Android app bhi yahi API use karegi.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>ChatRequest</code></td><td>Message ki shart: kam az kam 1 aur zyada se zyada 8000 characters.</td></tr>
+  <tr><td><code>FactRequest</code>, <code>ChangeRequest</code></td><td>Naya note aur note ki tabdeeli: 1 se 300 characters, aur 4 khanon mein se ek.</td></tr>
+  <tr><td><code>SpeakRequest</code></td><td>Bolne wala text aur awaaz, jo sirf <code>male</code> ya <code>female</code> ho sakti hai.</td></tr>
+  <tr><td><code>NotesRequest</code></td><td>"Tell JARVIS about you" ka text: 1 se 20000 huroof.</td></tr>
+  <tr><td><code>OUR_PAGES</code></td><td>Sirf yehi do addresses (127.0.0.1 aur localhost) JARVIS mein kuch badal sakte hain.</td></tr>
+  <tr><td><code>create_app</code></td><td>Web API banata hai: brain, voice, wake word listener banane wala function, voice ID, aur band karne wala function. Neeche ke functions isi ke andar hain.</td></tr>
+  <tr><td><code>only_our_page</code></td><td>Hifazat: browser har request ke saath batata hai ke kis page ne bheji (Origin). Koi doosri website aap ke browser se JARVIS ko request bheje (history mitane, apni awaaz sikhane, ya band karne ke liye), to error 403.</td></tr>
+  <tr><td><code>studio_script</code></td><td><code>/studio.js</code>: Research se Publishing tak ke pages ka code.</td></tr>
+  <tr><td><code>home</code></td><td><code>/</code> par chat page bhejta hai.</td></tr>
+  <tr><td><code>chat</code></td><td><code>/api/chat</code> par message leta hai aur jawab bhejta hai. JARVIS ne ijazat maangi ho to <code>X-Jarvis-Waiting: yes</code> header bhi, aur interview chal raha ho to <code>X-Jarvis-Interview: yes</code>. AI na mile to error 503 deta hai.</td></tr>
+  <tr><td><code>body</code></td><td>Jawab ke tukre ek ek kar ke browser ko bhejta hai.</td></tr>
+  <tr><td><code>clear</code></td><td><code>/api/clear</code> par conversation bhulata hai.</td></tr>
+  <tr><td><code>history</code></td><td><code>/api/history</code> par saved conversation bhejta hai, taake restart ke baad page usay dobara dikha sake.</td></tr>
+  <tr><td><code>facts</code></td><td><code>GET /api/memory</code>: saare notes, khanon ke naam, aur interview kahan tak hua.</td></tr>
+  <tr><td><code>add_fact</code></td><td><code>POST /api/memory</code>: naya note. Private ho to error 400.</td></tr>
+  <tr><td><code>change_fact</code></td><td><code>PUT /api/memory/{id}</code>: note ka text ya khana badalta hai.</td></tr>
+  <tr><td><code>knowledge</code>, <code>read_knowledge</code>, <code>open_knowledge</code></td><td><code>/api/knowledge</code>: files ki list, <code>/read</code> nayi files parhta hai, <code>/open</code> folder File Explorer mein kholta hai.</td></tr>
+  <tr><td><code>stop_interview</code></td><td><code>DELETE /api/interview</code>: baat cheet mein "bas" kehne par interview bhi rokta hai.</td></tr>
+  <tr><td><code>add_notes</code></td><td><code>POST /api/memory/import</code> par lamba text notes bana kar save karta hai.</td></tr>
+  <tr><td><code>remove_fact</code></td><td><code>DELETE /api/memory/{id}</code> par ek baat bhulata hai. Aisi baat na ho to error 404.</td></tr>
+  <tr><td><code>listen</code></td><td><code>/api/listen</code> par recording leta hai, check karta hai ke awaaz aap ki hai (nahi to 403), aur text wapas bhejta hai. Bohat lambi recording par 413, khali ya kharab par 400.</td></tr>
+  <tr><td><code>voiceprint</code>, <code>learn_voice</code>, <code>forget_voice</code></td><td><code>/api/voiceprint</code>: GET batata hai kitni recordings hain, POST ek recording se seekhta hai (<code>?first=true</code> naye sire se), DELETE bhula deta hai.</td></tr>
+  <tr><td><code>shutdown</code></td><td><code>/api/shutdown</code>: JARVIS band karta hai.</td></tr>
+  <tr><td><code>speak</code></td><td><code>/api/speak</code> par ek jumla aur poora jawab (<code>context</code>, zubaan ke liye) leta hai aur WAV awaaz wapas bhejta hai.</td></tr>
+  <tr><td><code>wake</code></td><td><code>/api/wake</code> WebSocket. Pehle check karta hai ke request JARVIS ke apne page se aayi hai, warna band (1008). Phir lagataar awaaz leta hai. "Hey JARVIS" mile to awaaz check karta hai: aap ho to <code>wake</code>, koi aur to <code>stranger</code>. Ajeeb data aaye to band (1003).</td></tr>
+</table>
+{{code:app/api/routes.py}}
+
+<h3>app/api/videos.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>VideoRequest</code>, <code>ScriptRequest</code>, <code>Scene</code>, <code>Upload</code>, <code>EditRequest</code>, <code>SceneRequest</code></td><td>Browser se aane wale data ki shartein.</td></tr>
+  <tr><td><code>add_video_routes</code></td><td><code>/api/videos</code> ke saare addresses jorta hai. Neeche ke functions isi ke andar hain.</td></tr>
+  <tr><td><code>agent_error</code>, <code>unknown_video</code></td><td>Agent ka error 409, aur na-maloom project 404 ban kar browser ko jata hai.</td></tr>
+  <tr><td><code>videos</code>, <code>create</code>, <code>stop</code></td><td>List aur progress, naya project, rokna.</td></tr>
+  <tr><td><code>DecisionRequest</code>, <code>PublishedRequest</code></td><td>Approval aur link ke data ki shartein.</td></tr>
+  <tr><td><code>decide</code>, <code>published</code></td><td><code>/decision</code> aur <code>/published</code>. Checklist adhoori ho to Yes nahi hota.</td></tr>
+  <tr><td><code>make_video</code></td><td><code>/api/videos/{id}/video</code>: MP4 banana shuru.</td></tr>
+  <tr><td><code>made_file</code></td><td>Video, thumbnail aur slides browser ko deta hai. Folder ki koi aur file nahi mil sakti.</td></tr>
+  <tr><td><code>research_again</code>, <code>write_script</code>, <code>edit_script</code>, <code>write_scene_again</code>, <code>approve</code>, <code>open_folder</code>, <code>remove</code></td><td>Ek project par kaam.</td></tr>
+</table>
+{{code:app/api/videos.py}}
+
+<h3>app/web/index.html (HTML, CSS, JavaScript)</h3>
+<p>Poora dashboard ek file mein. CSS <code>&lt;style&gt;</code> mein, JavaScript <code>&lt;script&gt;</code> mein. Teen hisse: <b>left</b> par menu (har agent ka page, aur jo abhi nahi bane un par phase ka number), <b>beech</b> mein hologram, baat cheet aur likhne ka box, <b>right</b> par "Aaj ka kaam" aur "Approval ka intezar". Chhoti screen par right hissa chhup jata hai, mobile par menu upar aa jata hai. Awaaz aur wake word ki choice <code>localStorage</code> mein save hoti hai.</p>
+<p>Design ke hisse: <code>.hud</code> class kate hue konon aur chamakte brackets wala panel banati hai. <code>body::after</code> poori screen par patli chalti lines (scanlines) dalta hai, jaise projected tasveer. <code>.stage::before</code> hologram ke neeche roshni ka farsh hai.</p>
+<table>
+  <tr><th>JavaScript function ya cheez</th><th>Kaam</th></tr>
+  <tr><td><code>$</code></td><td>Page ka element us ki id se dhoondta hai.</td></tr>
+  <tr><td><code>VOICE_SENTENCES</code></td><td>"My voice" ke 5 jumle jo aap parhte hain.</td></tr>
+  <tr><td><code>STOP_WORDS</code></td><td>Baat cheet khatam karne wale alfaaz: bas, stop, goodbye, Allah hafiz...</td></tr>
+  <tr><td><code>SOON</code></td><td>Jo pages abhi nahi bane, un ka phase aur kaam.</td></tr>
+  <tr><td><code>WAKE_WORKLET</code></td><td>Browser ke sound thread mein chalne wala chhota code: mic ko 80 ms (1280 samples) ke 16-bit tukron mein kaat kar deta hai.</td></tr>
+  <tr><td><code>setState</code></td><td>JARVIS kya kar raha hai (idle, listening, thinking, speaking): status, hologram ke neeche likha text aur upar ke readout badalta hai.</td></tr>
+  <tr><td><code>setBusy</code></td><td>JARVIS ke kaam ke dauran buttons band karta hai.</td></tr>
+  <tr><td><code>scrollDown</code></td><td>Chat ko neeche, naye message tak le jata hai.</td></tr>
+  <tr><td><code>toast</code></td><td>Hologram ke kone mein chhota message, jaise "Ignored: that was not your voice".</td></tr>
+  <tr><td><code>addMessage</code></td><td>Screen par ek message lagata hai, upar YOU ya JARVIS likha hota hai.</td></tr>
+  <tr><td><code>addSpeakButton</code></td><td>Har jawab ke neeche "PLAY" lagata hai, taake jawab dobara suna ja sake.</td></tr>
+  <tr><td><code>showWaiting</code></td><td>Right card aur Approval page par intezar karta sawal Yes aur No ke saath dikhata hai. Tayyar videos bhi, checklist tak jane wale button ke saath.</td></tr>
+  <tr><td><code>READY</code>, <code>todayVideo</code></td><td>Bane hue pages ki list, aur "Aaj ka kaam" mein video ki halat.</td></tr>
+  <tr><td><code>showToday</code></td><td>"Aaj ka kaam" card: aaj ke sawal, notes, voice ID. Naye video project ki halat bhi.</td></tr>
+  <tr><td><code>addApproval</code>, <code>answerApproval</code></td><td>Jawab ke neeche "Allow" aur "Don't allow". Dabane par "yes" ya "no" bhejte hain.</td></tr>
+  <tr><td><code>showWelcome</code></td><td>Shuru ki screen: salam aur misaal ke sawal.</td></tr>
+  <tr><td><code>sendMessage</code></td><td>Message bhejta hai, jawab aate hi dikhata hai, aur har poora jumla foran bulwata hai. Baat cheet mein "bas" par khatam karta hai.</td></tr>
+  <tr><td><code>speech</code></td><td>Bolne ki line (queue): jumle tarteeb se awaaz bante aur ek ke baad ek bajte hain. <code>version</code> se pata chalta hai ke beech mein rok diya gaya.</td></tr>
+  <tr><td><code>startSpeech</code>, <code>endSpeech</code>, <code>finishSpeech</code></td><td>Naya jawab shuru, "aur jumle nahi aayenge", aur "sab bol diya" (phir <code>then</code> chalta hai, jaise dobara sunna).</td></tr>
+  <tr><td><code>speakFinishedSentences</code></td><td>Mukammal jumle dhoond kar bulwata hai. Pehla tukra 12 huroof ka bhi ho sakta hai taake jaldi shuru ho, baad ke 60 huroof tak, taake awaaz rawan lage.</td></tr>
+  <tr><td><code>say</code>, <code>playNext</code></td><td>Ek jumle ki awaaz mangwata hai, aur line mein agli awaaz bajata hai.</td></tr>
+  <tr><td><code>stopSpeech</code>, <code>isSpeaking</code></td><td>Foran chup karwata hai, aur batata hai ke JARVIS bol raha hai ya nahi.</td></tr>
+  <tr><td><code>speak</code></td><td>Poora text bulwata hai ("PLAY" ke liye).</td></tr>
+  <tr><td><code>openEars</code>, <code>closeEarsIfUnused</code></td><td>Mic ek hi dafa kholta hai (wake word, recording aur hologram sab isi ko use karte hain), aur jab koi zaroorat na ho to band karta hai, taake browser ki mic light bujh jaye.</td></tr>
+  <tr><td><code>onSound</code></td><td>Har 80 ms: awaaz ki oonchai (hologram ke liye), kamre ka shor, aur wake word ko tukra bhejna.</td></tr>
+  <tr><td><code>toggleMic</code></td><td>Mic button: recording shuru ya band. <code>auto</code> par khamoshi aate hi khud band.</td></tr>
+  <tr><td><code>watchSilence</code></td><td>Recording mein: kamre ke shor se 3 guna ooncha = bolna. 1.2 second chup = band. Baat cheet mein 8 second kuch na bolein = khatam.</td></tr>
+  <tr><td><code>sendRecording</code></td><td>Recording Whisper ko. 403 (kisi aur ki awaaz) par chupchaap phir sunta hai.</td></tr>
+  <tr><td><code>listen</code>, <code>startConversation</code>, <code>endConversation</code></td><td>Baat cheet: sunna, shuru (oonchi beep), khatam (neeche jaati beep).</td></tr>
+  <tr><td><code>beep</code></td><td>Do suron wali chhoti awaaz.</td></tr>
+  <tr><td><code>tapHologram</code></td><td>Hologram dabana: bol raha ho to chup, baat cheet chal rahi ho to khatam, warna shuru.</td></tr>
+  <tr><td><code>setWake</code>, <code>connectWake</code>, <code>wakeUp</code></td><td>"Hey JARVIS" on ya off, server se WebSocket (band ho to har 3 second dobara), aur jagne par baat cheet shuru.</td></tr>
+  <tr><td><code>loadVoiceId</code>, <code>trainVoice</code>, <code>recordFor</code>, <code>forgetVoice</code></td><td>"My voice" page: halat dikhana, 5 jumle 4 4 second record kar ke sikhana, aur bhulana.</td></tr>
+  <tr><td><code>shutDown</code></td><td>"Shut down" button: JARVIS band, page par batata hai ke icon se dobara chalayein.</td></tr>
+  <tr><td><code>clearChat</code>, <code>loadHistory</code></td><td>"New chat" (memory rehti hai), aur page khulne par pichli baat cheet.</td></tr>
+  <tr><td><code>loadFacts</code>, <code>showFacts</code>, <code>factItem</code></td><td>Memory page: server se notes lana, 4 khanon mein dikhana (naye upar, search ke saath), aur ek note ki line.</td></tr>
+  <tr><td><code>addFact</code>, <code>changeFact</code>, <code>saveAbout</code>, <code>forgetFact</code></td><td>Ek note add, usi jagah badalna, lamba text save, aur × se bhulana.</td></tr>
+  <tr><td><code>loadKnowledge</code>, <code>startInterview</code></td><td>Knowledge files ki list ya nayi files parhna, aur interview chat mein shuru karna.</td></tr>
+  <tr><td><code>problem</code></td><td>Server ke error ka text nikalta hai, taake aap ko saaf wajah dikhe.</td></tr>
+  <tr><td><code>EMPTY</code>, <code>facts</code>, <code>categories</code>, <code>interviewing</code></td><td>Khali khane ka text, notes, khanon ke naam, aur interview chal raha hai ya nahi.</td></tr>
+  <tr><td><code>showPage</code></td><td>Menu se page badalna. Jo page abhi nahi bana, us par phase aur kaam likha aata hai.</td></tr>
+  <tr><td><code>chooseVoice</code></td><td>Mute, Male ya Female.</td></tr>
+  <tr><td><code>holo</code></td><td>Hologram: 460 points ka globe ("golden angle" se barabar phaile hue), teen ghoomti rings, projector ki roshni aur awaaz ke saath hilti 64 lakeerein. Har second 30 frame, taake laptop ki taqat bache. "Kam harkat" wali Windows setting par ghoomna band.</td></tr>
+</table>
+{{code:app/web/index.html}}
+
+<h3>app/web/studio.js (JavaScript)</h3>
+<p>Research se Publishing tak ke pages. <code>index.html</code> ke functions bhi istemal karta hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>make</code>, <code>makeButton</code>, <code>makeSection</code>, <code>makeLink</code></td><td>Page ke hisse banana. Websites ka text kabhi HTML nahi banta, is liye mehfooz hai.</td></tr>
+  <tr><td><code>videoRequest</code>, <code>videoMessage</code>, <code>currentVideo</code></td><td>Server se baat, upar ka message, aur khula hua project.</td></tr>
+  <tr><td><code>loadVideos</code>, <code>showJob</code></td><td>Projects lana (kaam ke dauran har 2 second), aur progress bar.</td></tr>
+  <tr><td><code>showVideos</code>, <code>openVideo</code>, <code>showVideoList</code></td><td>Pages banana, aur projects ki list.</td></tr>
+  <tr><td><code>showResearch</code>, <code>confirmTwice</code></td><td>Angles, facts, searches; aur delete se pehle do dafa dabana.</td></tr>
+  <tr><td><code>showScript</code>, <code>sceneCard</code>, <code>uploadCard</code>, <code>checkCard</code></td><td>Scenes, YouTube wala hissa, aur pehla check.</td></tr>
+  <tr><td><code>videoButton</code>, <code>madeFile</code></td><td>"Video banao" button, aur bani hui file ka address.</td></tr>
+  <tr><td><code>showPictures</code>, <code>showMovie</code></td><td>Pictures page (thumbnail aur slides) aur Videos page (player).</td></tr>
+  <tr><td><code>moviePlayer</code>, <code>tick</code></td><td>Video player, aur checklist ki ek line.</td></tr>
+  <tr><td><code>showCheck</code></td><td>Approval page: player, checklist, "Yeh badlo" aur No.</td></tr>
+  <tr><td><code>showPublishing</code>, <code>copyBox</code></td><td>Publishing page: qadam, Copy ke buttons, aur YouTube link.</td></tr>
+  <tr><td><code>field</code>, <code>fitHeight</code>, <code>showEdited</code>, <code>saveScript</code>, <code>undoEdits</code></td><td>Likhne ke khane, Save aur Undo.</td></tr>
+  <tr><td><code>work</code>, <code>startVideo</code>, <code>startScript</code>, <code>removeVideo</code>, <code>stopWork</code></td><td>Buttons ka kaam.</td></tr>
+</table>
+{{code:app/web/studio.js}}
+
+<h3>app/web/slide.html (HTML, CSS, JavaScript)</h3>
+<p>Slides (1920 x 1080) aur thumbnail (1280 x 720) ka design. Aap isay browser mein nahi kholte, <code>slides.py</code> is ki tasveer leta hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>setLook</code></td><td>Settings ke colours aur font lagata hai.</td></tr>
+  <tr><td><code>write</code></td><td>Text likhta hai. Urdu ho to daayen se baayen aur oonchi lines.</td></tr>
+  <tr><td><code>fit</code></td><td>Text dabbe mein na aaye to huroof chhote karta hai.</td></tr>
+  <tr><td><code>draw</code></td><td>Ek slide ya thumbnail banata hai.</td></tr>
+</table>
+{{code:app/web/slide.html}}
+
+<h3>tests/test_jarvis.py (Python)</h3>
+<p>Ye tests nakli AI engine use karte hain, is liye asli model ke baghair jaldi chalte hain.</p>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>fake_engine</code></td><td>llama.cpp jaisa jawab deta hai aur batata hai ke kitne messages mile.</td></tr>
+  <tr><td><code>FakeVoice</code></td><td>Nakli awaaz: koi model load nahi karti, bas batati hai ke kya mila.</td></tr>
+  <tr><td><code>memory</code>, <code>brain</code>, <code>web</code></td><td>Tests ki tayyari: temporary folder mein memory, nakli engine se jura brain, aur nakli browser. Asli <code>data</code> folder ko tests kabhi nahi chhoote.</td></tr>
+  <tr><td><code>test_remembers_and_clears_conversation</code></td><td>Pichli baat yaad rehti hai, aur clear karne par bhool jati hai.</td></tr>
+  <tr><td><code>test_only_recent_messages_are_sent</code></td><td>13 sawalon mein model ko 0, 2, 4 ... 16, phir 12 purane messages dikhte hain: shuru ki jagah sirf 6 6 kar ke badalti hai.</td></tr>
+  <tr><td><code>test_errors_are_explained_and_not_remembered</code></td><td>Error par saaf message milta hai aur adhoori baat save nahi hoti.</td></tr>
+  <tr><td><code>test_web_chat</code></td><td>Page, chat, clear aur error 503 sab sahi chalte hain.</td></tr>
+  <tr><td><code>test_web_rejects_unknown_host</code></td><td>Ajnabi website ka naam use karne wali request rad hoti hai.</td></tr>
+  <tr><td><code>test_web_voice</code></td><td>Recording se text, khali aur bohat lambi recording ke errors, aur sirf male ya female awaaz.</td></tr>
+  <tr><td><code>test_voice_helpers</code></td><td>Sahi zubaan ki awaaz chuni jati hai aur markdown ke nishan hatte hain.</td></tr>
+  <tr><td><code>test_roman_urdu</code></td><td>Roman Urdu pehchana jata hai, English ko Roman Urdu nahi samjha jata, aur anjaan alfaaz English hi rehte hain.</td></tr>
+  <tr><td><code>test_finds_what_to_remember</code></td><td>English, Roman Urdu aur Urdu mein "yaad rakho" pakra jata hai, aur sawal ya aam baat save nahi hoti.</td></tr>
+  <tr><td><code>test_memory_lasts_after_restart</code></td><td>Restart ke baad bhi baatein aur conversation rehti hain, aur AI ko baatein milti hain. "Clear" sirf conversation mitata hai.</td></tr>
+  <tr><td><code>test_memory_has_no_duplicates_and_forgets</code></td><td>Ek baat do dafa save nahi hoti, aur delete karne par chali jati hai.</td></tr>
+  <tr><td><code>test_damaged_memory_file_is_reported</code></td><td>Kharab memory file par saaf error aata hai.</td></tr>
+  <tr><td><code>test_web_memory</code></td><td>Browser API se baat add, dekhna, delete aur history sahi chalte hain.</td></tr>
+  <tr><td><code>test_other_websites_cannot_add_memories</code></td><td>Koi doosri website chupke se aap ki memory mein baat nahi daal sakti.</td></tr>
+  <tr><td><code>fake_actions</code></td><td>Nakli laptop actions: kuch asli nahi khulta, sirf <code>done</code> list mein likha jata hai.</td></tr>
+  <tr><td><code>test_finds_laptop_actions</code></td><td>19 misaalein: English, Roman Urdu aur Urdu commands sahi pehchane jaate hain, aur aam sawal kaam nahi samjhe jaate.</td></tr>
+  <tr><td><code>test_unknown_programs_are_not_opened</code></td><td>List se bahar program par JARVIS sirf batata hai ke nahi khol sakta.</td></tr>
+  <tr><td><code>test_yes_or_no</code></td><td>Haan aur na sahi pehchane jaate hain.</td></tr>
+  <tr><td><code>test_asks_before_every_action</code></td><td>Ijazat se pehle kuch nahi hota. "yes" par kaam, "no" par inkaar, nakami par saaf message.</td></tr>
+  <tr><td><code>test_old_questions_are_never_approved</code></td><td>Doosri baat ya 2 minute ke baad purana sawal "yes" se nahi chalta.</td></tr>
+  <tr><td><code>test_cannot_do_is_said_without_asking</code></td><td>Jo kaam ho hi nahi sakta, us par ijazat nahi maangi jati.</td></tr>
+  <tr><td><code>test_web_shows_approval_buttons</code></td><td>Browser ko ijazat wala header milta hai.</td></tr>
+  <tr><td><code>FakeWake</code>, <code>FakeWakeModel</code></td><td>Nakli wake word listener aur nakli openWakeWord model, taake tests asli model ke baghair chalein.</td></tr>
+  <tr><td><code>test_wake_word_reads_full_frames_and_wakes_once</code></td><td>Adhoora frame model ko nahi jata, aur ek "Hey JARVIS" sirf ek dafa jagata hai.</td></tr>
+  <tr><td><code>test_web_wake_word</code></td><td>WebSocket par "Hey JARVIS" ke baad <code>wake</code> aata hai, aur ajeeb data par rasta band hota hai.</td></tr>
+  <tr><td><code>test_other_websites_cannot_listen</code></td><td>Koi doosri website wake word ka rasta nahi khol sakti.</td></tr>
+  <tr><td><code>FakeVoiceID</code>, <code>FakeExtractor</code></td><td>Nakli voice ID (jis awaaz mein "strange" ho wo koi aur hai) aur nakli speaker model.</td></tr>
+  <tr><td><code>test_long_text_becomes_notes</code></td><td>Lamba text 300 huroof tak ke notes banta hai.</td></tr>
+  <tr><td><code>test_only_matching_notes_go_when_there_are_many</code></td><td>100 se zyada notes mein se sirf milta hua jata hai, kam milne wala lafz zyada wazan rakhta hai, aur "about me" par naye notes had ke andar.</td></tr>
+  <tr><td><code>test_notes_go_with_the_new_message</code></td><td>Notes naye message ke saath jaate hain, history mein save nahi hote.</td></tr>
+  <tr><td><code>test_questions_about_you_come_with_a_warning_not_to_guess</code></td><td>Zaati sawal ke sath "andaza na lagao" wali hidayat jati hai, aam sawal ke sath nahi, aur wo history mein save nahi hoti.</td></tr>
+  <tr><td><code>test_known_name_comes_without_the_warning</code>, <code>test_warm_up_changes_nothing</code></td><td>Naam maloom ho to "andaza na lagao" wali hidayat nahi jati, aur <code>warm_up</code> baat cheet ko nahi badalta.</td></tr>
+  <tr><td><code>test_finds_facts_jarvis_does_not_know</code>, <code>test_unknown_facts_are_never_invented</code></td><td>Jo baat aap ne nahi batai us par "maloom nahi", aur mashwara ya coding ke sawal is mein nahi phanste.</td></tr>
+  <tr><td><code>test_web_imports_notes</code></td><td>Browser se lamba text save hota hai.</td></tr>
+  <tr><td><code>test_web_ignores_other_voices</code></td><td>Kisi aur ki awaaz par 403, aur us ke "Hey JARVIS" par <code>stranger</code>.</td></tr>
+  <tr><td><code>test_web_learns_and_forgets_your_voice</code></td><td>Awaaz sikhana, naye sire se sikhana aur bhulana.</td></tr>
+  <tr><td><code>test_voice_id</code></td><td>Awaaz na sikhai ho to sab ki suni jati hai; sikhane ke baad doosri awaaz aur khamoshi rad; restart ke baad yaad; bohat chhoti recording se seekhna mana.</td></tr>
+  <tr><td><code>test_other_websites_cannot_change_anything</code></td><td>Doosri website history nahi mita sakti, apni awaaz nahi sikha sakti, JARVIS band nahi kar sakti.</td></tr>
+  <tr><td><code>test_shutdown_button</code></td><td>"Shut down" band karne wala function chalata hai.</td></tr>
+  <tr><td><code>test_old_facts_move_into_the_database</code></td><td>Purani <code>facts.json</code> ek hi dafa database mein aati hai.</td></tr>
+  <tr><td><code>test_categories_and_changing_notes</code></td><td>Khana chunna, andaza lagana aur note badalna.</td></tr>
+  <tr><td><code>test_private_details_are_found</code>, <code>test_private_details_are_never_saved</code></td><td>Password, CNIC, card pakre jaate hain, phone number nahi; aur private baat na notes mein jati hai na history mein.</td></tr>
+  <tr><td><code>test_remember_command_is_answered_at_once</code></td><td>"Yaad rakho" par AI ke baghair foran jawab.</td></tr>
+  <tr><td><code>test_finds_what_may_be_worth_remembering</code>, <code>test_asks_before_remembering_what_you_said</code></td><td>Aap ke baare mein jumla pehchana jata hai, aur sirf "haan" par save hota hai.</td></tr>
+  <tr><td><code>test_web_shows_buttons_for_remembering</code></td><td>Is sawal par browser ko buttons wala header milta hai.</td></tr>
+  <tr><td><code>test_interview</code>, <code>test_interview_left_alone_ends</code>, <code>test_web_interview</code></td><td>Poora interview: agla, bas, restart ke baad wahin se; 10 minute baad khatam; browser se bhi.</td></tr>
+  <tr><td><code>test_web_changes_notes</code></td><td>Browser se note badalna aur ghalat khane par error.</td></tr>
+  <tr><td><code>make_docx</code>, <code>test_knowledge_files</code>, <code>test_web_knowledge</code></td><td>Nakli Word file; files parhna, badalna, hatana, aur kharab PDF par na rukna.</td></tr>
+  <tr><td><code>test_daily_backup</code></td><td>Backup banta hai aur sirf 8 rehte hain.</td></tr>
+  <tr><td><code>test_terminal_commands</code></td><td>Terminal ke <code>/memory</code>, <code>/clear</code> aur <code>/exit</code> commands chalte hain. Ye test <code>main.py</code> ki likhai ki galti bhi pakar leta hai.</td></tr>
+</table>
+{{code:tests/test_jarvis.py}}
+
+<h3>tests/test_studio.py (Python)</h3>
+<p>Nakli AI aur nakli websites, is liye internet nahi chahiye.</p>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>fill</code>, <code>FakeEngine</code>, <code>fake_web</code></td><td>Nakli AI jo har form bharta hai, aur nakli websites.</td></tr>
+  <tr><td><code>engine</code>, <code>studio</code>, <code>web</code>, <code>finish</code>, <code>researched</code>, <code>written</code></td><td>Tests ki tayyari.</td></tr>
+  <tr><td><code>test_understands_video_requests</code>, <code>test_folder_names_are_safe</code>, <code>test_scene_plan_fits_the_length</code></td><td>Farmaish pehchanna, mehfooz naam, aur scenes ki lambai.</td></tr>
+  <tr><td><code>test_research</code>, <code>test_research_without_internet</code>, <code>test_stack_overflow_only_for_code</code></td><td>Facts lafz ba lafz, memory bahar nahi jati, internet na ho to saaf error.</td></tr>
+  <tr><td><code>test_script</code>, <code>test_roman_version_keeps_every_word</code>, <code>test_same_letters_other_sound</code>, <code>test_older_scripts_get_the_better_spelling</code>, <code>test_stopped_script_goes_on</code>, <code>test_incomplete_answers_are_reported</code></td><td>Script, wahin se aage chalna, aur adhoore jawab.</td></tr>
+  <tr><td><code>test_edit_approve_and_change</code>, <code>test_remove_keeps_your_own_files</code>, <code>test_upload_limits</code>, <code>test_every_script_asks_to_subscribe</code>, <code>test_screen_text_without_endless_repeats</code>, <code>test_code_marks_are_not_on_the_slide</code></td><td>Badalna aur manzoori, aap ki files mehfooz, YouTube ki hadein.</td></tr>
+  <tr><td><code>test_jarvis_asks_before_a_video</code>, <code>test_web_videos</code></td><td>Chat se video par ijazat, aur poori web API.</td></tr>
+</table>
+{{code:tests/test_studio.py}}
+
+<h3>tests/test_video.py (Python)</h3>
+<p>Nakli awaaz aur nakla camera, magar MP4 asli banta hai.</p>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>sound_bytes</code>, <code>FakeCamera</code>, <code>voice</code>, <code>offline</code>, <code>pretend_piper</code></td><td>Khamosh awaaz, saada tasveer, aur nakli awaazein.</td></tr>
+  <tr><td><code>test_screen_text_goes_both_ways</code>, <code>test_captions_follow_the_voice</code></td><td>Slide ka text, aur captions ka waqt.</td></tr>
+  <tr><td><code>test_voice_is_tried_again</code>, <code>test_only_changed_scenes_are_spoken_again</code>, <code>test_piper_speaks_without_internet</code>, <code>test_piper_gets_urdu_letters</code>, <code>test_two_voices_are_never_mixed</code>, <code>test_damaged_sound_is_reported</code></td><td>Awaaz: dobara koshish, sirf badle hue scenes, internet na ho, do awaazein na milein, kharab file.</td></tr>
+  <tr><td><code>test_own_picture_and_heading</code>, <code>test_video_needs_an_approved_script</code></td><td>Apni picture, aur manzoori zaroori.</td></tr>
+  <tr><td><code>test_whole_video</code>, <code>test_stopped_video_leaves_no_half_file</code></td><td>Poori video shuru se aakhir tak, aur Stop par adhoori file nahi rehti.</td></tr>
+</table>
+{{code:tests/test_video.py}}
+
+<h3>tests/test_publish.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>made</code></td><td>Nakli tayyar video wala project.</td></tr>
+  <tr><td><code>test_youtube_links</code>, <code>test_other_links_are_refused</code>, <code>test_steps_fit_the_video</code></td><td>Links, aur lambi video par verify wala qadam.</td></tr>
+  <tr><td><code>test_yes_needs_the_whole_checklist</code>, <code>test_yes_makes_the_package</code>, <code>test_missing_file_is_reported</code></td><td>Yes aur package.</td></tr>
+  <tr><td><code>test_no_sends_the_script_back</code>, <code>test_change_writes_one_scene_again</code>, <code>test_changes_after_yes_take_the_package_away</code></td><td>No, badlo, aur Yes ke baad ki tabdeeli.</td></tr>
+  <tr><td><code>test_unapproved_video_cannot_be_published</code>, <code>test_published_video_is_remembered</code>, <code>test_remove_takes_the_package_too</code></td><td>Manzoori ke baghair publish nahi, link aur memory, aur delete.</td></tr>
+</table>
+{{code:tests/test_publish.py}}
+
+<h3>tests/test_engine.py (Python)</h3>
+<table>
+  <tr><th>Class ya function</th><th>Kaam</th></tr>
+  <tr><td><code>FakeProcess</code>, <code>starts</code></td><td>Nakla engine program.</td></tr>
+  <tr><td><code>test_engine_gets_a_second_chance</code>, <code>test_engine_that_never_starts_is_reported</code></td><td>Engine ek dafa band ho to dobara chalta hai; do dafa ho to saaf error.</td></tr>
+  <tr><td><code>test_engine_that_stops_later_is_started_again</code>, <code>test_engine_start_that_fails_is_tried_again</code></td><td>Kaam ke dauran engine band ho to khud dobara chalta hai, pehli koshish nakaam ho to phir koshish hoti hai, aur JARVIS band hone par naya engine bhi band hota hai.</td></tr>
+</table>
+{{code:tests/test_engine.py}}
+
+<h3>docs/build_pdf.py (Python)</h3>
+<table>
+  <tr><th>Function</th><th>Kaam</th></tr>
+  <tr><td><code>insert_code</code></td><td>Guide mein file ke nishan ki jagah us file ka maujooda code lagata hai.</td></tr>
+  <tr><td><code>build</code></td><td>Microsoft Edge ke zariye ek guide ko PDF banata hai. <code>GUIDES</code> mein dono guides ke naam hain, aur <code>&#123;&#123;project}}</code> ki jagah project folder ka address lagta hai.</td></tr>
+</table>
+{{code:docs/build_pdf.py}}
+
+<h3>requirements.txt</h3>
+<p>Libraries aur un ke exact versions. Doosre computer par <code>pip install -r requirements.txt</code> yahi versions install karega.</p>
+{{code:requirements.txt}}
+
+<h2 id="concepts">6. Code ke zaroori concepts</h2>
+<table>
+  <tr><th>Concept</th><th>Aasan matlab</th></tr>
+  <tr><td><code>class</code></td><td>Data aur us se jure functions ek sath. <code>JarvisBrain</code> history bhi rakhta hai aur baat bhi karta hai.</td></tr>
+  <tr><td><code>self</code></td><td>Class ki apni cheez. <code>self.history</code> yani isi brain ki history.</td></tr>
+  <tr><td><code>yield</code></td><td>Function poora jawab ek sath dene ke bajaye tukron mein deta hai.</td></tr>
+  <tr><td><code>with</code></td><td>Kaam khatam hone par safai khud hoti hai. JARVIS mein is se engine band hota hai.</td></tr>
+  <tr><td><code>try</code> / <code>except</code></td><td>Error aaye to program band hone ke bajaye hum usay sambhalte hain.</td></tr>
+  <tr><td><code>@app.get("/")</code></td><td>Decorator. FastAPI ko batata hai ke is address par neeche wala function chalana hai.</td></tr>
+  <tr><td><code>async</code> / <code>await</code></td><td>JavaScript server ke jawab ka intezar karti hai, magar page jamta nahi.</td></tr>
+  <tr><td>API</td><td>Do programs ke baat karne ka tay shuda tareeqa.</td></tr>
+  <tr><td>JSON</td><td>Data save karne ka seedha saada format: <code>[{"id": "...", "text": "..."}]</code>. Python mein <code>json</code> module isay parhta aur likhta hai.</td></tr>
+  <tr><td>Regex</td><td>Text mein pattern dhoondne ka tareeqa. <code>memory.py</code> isi se "yaad rakho" aur passwords pehchanta hai.</td></tr>
+  <tr><td>Database aur table</td><td>Database data ko tables mein rakhta hai, Excel ki sheet ki tarah: har line ek note, har column ek cheez. SQL us se sawal poochne ki language hai.</td></tr>
+  <tr><td>Commit</td><td>Database ko kehna ke tabdeeli pakki kar do. Is se pehle bijli jaye to purana data mehfooz rehta hai.</td></tr>
+  <tr><td>Thread</td><td>Program ka doosra kaam jo saath saath chalta hai. Knowledge files isi tarah peeche parhi jati hain.</td></tr>
+  <tr><td><code>dataclass</code></td><td>Aisi class jis mein sirf data ho. Python khud <code>__init__</code> bana deta hai. <code>Action</code> aisi hi hai.</td></tr>
+  <tr><td><code>lambda</code></td><td>Chhota sa function jo ek line mein banta hai. <code>_start</code> isi se "baad mein kholna" wala function wapas deta hai.</td></tr>
+  <tr><td>Whitelist</td><td>Sirf manzoor shuda cheezon ki list. Jo list mein nahi, wo kabhi nahi chalta. Ye hifazat ka sab se seedha tareeqa hai.</td></tr>
+  <tr><td>Cache</td><td>Pehle kiya hua kaam yaad rakhna taake dobara na karna pade. Engine pichli baat cheet ka parha hua hissa yaad rakhta hai.</td></tr>
+  <tr><td>Queue</td><td>Line: jo pehle aaya wo pehle. JARVIS ke jumle isi tarah bolte hain.</td></tr>
+  <tr><td>Embedding / voiceprint</td><td>Kisi cheez ko numbers ki list mein badalna, taake do cheezon ko numbers se milaya ja sake.</td></tr>
+  <tr><td>Origin aur CSRF</td><td>Origin batata hai request kis website se aayi. CSRF woh hamla hai jis mein doosri website aap ke browser se chupke request bhejti hai. <code>only_our_page</code> isay rokta hai.</td></tr>
+  <tr><td>WebSocket</td><td>Browser aur server ke darmiyan khula rehne wala rasta. Aam request mein ek sawal ek jawab hota hai. WebSocket mein dono taraf se kabhi bhi data ja sakta hai.</td></tr>
+  <tr><td>Sample rate</td><td>Ek second mein awaaz ke kitne number. Wake word 16000 per second chahta hai.</td></tr>
+  <tr><td>Lock</td><td>Ek waqt mein sirf ek kaam. Do kaam ek file ko saath likhein to file kharab ho sakti hai.</td></tr>
+  <tr><td>Virtual environment</td><td><code>.venv</code> folder, jahan is project ki libraries baqi projects se alag rehti hain.</td></tr>
+</table>
+
+<h2 id="errors">7. Errors aur un ka hal</h2>
+<table>
+  <tr><th>Message</th><th>Hal</th></tr>
+  <tr><td>Missing file</td><td>Engine ya model apni jagah par nahi hai. <a href="#run">Section 2</a> dekhein.</td></tr>
+  <tr><td>The AI engine stopped</td><td><code>logs\engine.log</code> ki aakhri lines parhein. Aam wajah RAM kam hona hai, is liye baqi programs band kar ke dobara chalayein.</td></tr>
+  <tr><td>The AI engine is not answering</td><td>JARVIS engine ko khud dobara chalata hai. Aadha minute ruk kar dobara koshish karein. Phir bhi yehi error aaye to page par "Shut down" dabayein aur JARVIS dobara start karein.</td></tr>
+  <tr><td>This conversation is too long</td><td><code>/clear</code> likhein ya browser mein "New chat" dabayein.</td></tr>
+  <tr><td>No module named ...</td><td>Command <code>.\.venv\Scripts\python</code> se shuru karein, sirf <code>python</code> se nahi.</td></tr>
+  <tr><td>Port 8000 par error (10048)</td><td>Server pehle se chal raha hai. Purane terminal mein Ctrl+C dabayein.</td></tr>
+  <tr><td>CERTIFICATE_VERIFY_FAILED</td><td>AVG antivirus HTTPS scan karta hai aur purana pip us ka certificate nahi pehchanta. Is project ka pip update ho chuka hai. Naye <code>.venv</code> mein pip dobara update karna hoga.</td></tr>
+  <tr><td>The microphone is blocked</td><td>Browser ke address bar mein taale ke nishan par click kar ke Microphone "Allow" karein. Page <code>http://127.0.0.1:8000</code> se hi kholein.</td></tr>
+  <tr><td>I did not hear anything</td><td>Mic dabane ke baad bolein, phir Stop dabayein. Windows Settings mein sahi microphone chuna hua ho.</td></tr>
+  <tr><td>Icon dabane par "JARVIS did not start"</td><td><code>logs\server.log</code> ki aakhri lines parhein. Aksar koi model file apni jagah par nahi, ya port 8000 kisi aur program ke paas hai.</td></tr>
+  <tr><td>"Ignored: that was not your voice" jab ke aap hi bol rahe the</td><td>Shor zyada tha ya mic door tha. "My voice" mein dobara record karein (usi jagah jahan aam tor par bolte hain). Phir bhi ho to <code>VOICEID_THRESHOLD</code> 0.35 kar dein.</td></tr>
+  <tr><td>Baat cheet khud khatam ho jati hai</td><td>8 second tak koi awaaz na aaye to ye normal hai. Hologram dabayein ya "Hey JARVIS" kahein.</td></tr>
+  <tr><td>Hologram nahi hilta</td><td>Windows ki "Animation effects" setting band hai, ya page kisi aur tab ke peeche hai. Dono normal hain.</td></tr>
+  <tr><td>JARVIS ne kaam nahi samjha, aam jawab de diya</td><td>Chhota aur seedha kahein: "notepad kholo", "open chrome". Program list mein na ho to <code>actions.py</code> ki <code>APPS</code> list mein add karein.</td></tr>
+  <tr><td>Sorry, that did not work on this laptop</td><td>Wo program is laptop par install nahi, ya Windows ne usay kholne se mana kiya.</td></tr>
+  <tr><td>That was too long ago</td><td>Ijazat 2 minute ke andar deni hoti hai. Kaam dobara kahein.</td></tr>
+  <tr><td>"Hey JARVIS" kehne par kuch nahi hota</td><td>Button on (neela) ho aur status mein 'Say "Hey JARVIS"' likha ho. 'Click the page...' likha ho to page par ek click karein. Saaf aur thora ooncha bolein. Phir bhi na chale to <code>settings.py</code> mein <code>WAKE_THRESHOLD</code> 0.3 kar dein.</td></tr>
+  <tr><td>JARVIS bina bulaye jag jata hai</td><td><code>WAKE_THRESHOLD</code> 0.7 kar dein aur server restart karein.</td></tr>
+  <tr><td>Wake word ke baad recording band nahi hoti</td><td>Kamre mein shor (pankha, TV) zyada hai. Mic button daba kar khud band karein. Recording 30 second par khud bhi band ho jati hai.</td></tr>
+  <tr><td>Firefox mein wake word nahi chalta</td><td>Firefox 16000 samples wali sound setting nahi deta. Edge ya Chrome use karein.</td></tr>
+  <tr><td>Roman Urdu ka koi lafz ajeeb bola gaya</td><td>Wo lafz dictionary mein nahi, is liye English lehje mein parha gaya. <code>app\core\roman_urdu.py</code> ki <code>WORDS</code> list mein us ki line add karein.</td></tr>
+  <tr><td>... jarvis.db is damaged</td><td>JARVIS band karein. <code>data\backups</code> ki sab se nayi file <code>data</code> mein copy karein aur us ka naam <code>jarvis.db</code> rakhein.</td></tr>
+  <tr><td>... history.json is damaged</td><td>Sirf aakhri conversation kharab hui. <code>data\history.json</code> kahin aur move kar dein. Notes par asar nahi parta.</td></tr>
+  <tr><td>JARVIS never saves passwords ...</td><td>Note mein password, bank ya ID jaisi cheez mili. Wo hissa hata kar dobara likhein.</td></tr>
+  <tr><td>Knowledge file par "no text found"</td><td>PDF scan ki hui hai (sirf tasveer), file khali hai, ya kharab hai. Text wali file rakhein.</td></tr>
+  <tr><td>JARVIS ne baat yaad nahi rakhi</td><td>Jumla "Remember that ...", "yaad rakho ke ..." ya "... ye yaad rakhna" se shuru ya khatam karein. Ya Memory page par khud likh dein.</td></tr>
+  <tr><td>Jawab bohat slow hai</td><td>Baghair GPU ke Gemma taqreeban 4 se 5 tokens per second likhta hai. Tez magar kamzor jawab chahiye to <code>MODEL_FILE</code> mein Llama ki file likhein. JARVIS pehla jumla likhte hi bolta hai. Baqi bhari programs (browser ke zyada tabs, games) band karein.</td></tr>
+  <tr><td>"No website answered"</td><td>Internet check karein, phir Research page par "Research shuru karein" dabayein.</td></tr>
+  <tr><td>Research mein Wikipedia ke facts nahi</td><td>Is topic par English article nahi mila. Topic aasan ya English alfaaz mein likhein, ya facts khud check karein.</td></tr>
+  <tr><td>Script beech mein ruk gayi</td><td>Content page par "Wahin se aage likho" dabayein. Likhe hue scenes save hain.</td></tr>
+  <tr><td>Video mein koi lafz ghalat bola gaya</td><td><code>app\core\hindi.py</code> ki <code>WORDS</code> list mein us lafz ki line likhein, JARVIS restart karein aur video dobara banayein.</td></tr>
+  <tr><td>The internet voice stopped answering</td><td>Internet check karein aur "Video banao" dobara dabayein. Bani hui awaazein save hain, sirf baqi scenes bolenge.</td></tr>
+  <tr><td>The old video is open</td><td>Video player band karein, phir button dobara dabayein.</td></tr>
+  <tr><td>A file in the upload folder is open</td><td>Video player ya folder ki khuli file band karein, phir dobara koshish karein.</td></tr>
+  <tr><td>This video is on YouTube already</td><td>Badalna ho to pehle Publishing page par "Link hatao" dabayein. YouTube par video waisi hi rehti hai.</td></tr>
+  <tr><td>The AI engine does not start</td><td>Laptop restart kar ke icon dobara dabayein. Phir bhi na chale to <code>logs\server.log</code> mein code aur <code>logs\engine.log</code> ki aakhri lines dekhein.</td></tr>
+  <tr><td>Mic ke baad text der se aata hai</td><td>Is laptop par Whisper ko har recording ke liye taqreeban 8 se 10 second lagte hain, chahe recording chhoti ho. Ye normal hai. Zyada CPU threads dene se bhi farq nahi para.</td></tr>
+</table>
+
+<h2 id="next">8. Aage kya banega</h2>
+<p>Ab tarteeb aap ke PDF "Jarvis: YouTube ke liye meri apni AI team" ke roadmap (section 13) ke mutabiq hai. Ek phase poora chalne ke baad hi agla shuru hota hai.</p>
+<table>
+  <tr><th>Phase</th><th>Kya banega</th><th>Halat</th></tr>
+  <tr><td>1. Base</td><td>Text chat, dashboard, desktop icon</td><td>Ban gaya</td></tr>
+  <tr><td>2. Memory</td><td>Intro interview, Memory page ke 4 khane, knowledge files ka folder, SQLite database</td><td>Ban gaya, saath mein privacy check aur rozana backup</td></tr>
+  <tr><td>3. Voice</td><td>Mic se sunna, bol kar jawab</td><td>Ban gaya, saath mein wake word, baat cheet aur voice ID</td></tr>
+  <tr><td>4. Content</td><td>Research aur Content Agent, video projects, pehla check</td><td>Ban gaya</td></tr>
+  <tr><td>5. Video</td><td>Pictures, awaaz, subtitles, MP4</td><td>Ban gaya: Hindi awaaz (Madhur), Roman captions, Urdu aur English subtitles, thumbnail</td></tr>
+  <tr><td>6. Approval</td><td>Yes, No, change, upload package</td><td>Ban gaya. Mukammal tab samjhein jab pehli video channel par lage.</td></tr>
+  <tr><td>7. Analytics</td><td>Hafte ki report</td><td>Baqi</td></tr>
+  <tr><td>8. Extra</td><td>Auto-upload, mobile voice, leads</td><td>Baqi</td></tr>
+</table>
+<p>Slides ke colours aur font abhi mere chune hue hain. Channel ke apne colours <code>settings.py</code> ke <code>VIDEO_COLOURS</code> mein likhein.</p>
+</body>
+</html>
